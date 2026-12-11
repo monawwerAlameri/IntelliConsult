@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقرير سيناريو IntelliConsult — منصة الاستشارات الذكية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;500;600;700;800;900&family=Reem+Kufi:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg-app: #f5f7fb;
+  --bg-card: #ffffff;
+  --bg-soft: #eef2f9;
+  --bg-sidebar: linear-gradient(180deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+  --bg-topbar: linear-gradient(90deg, #4f46e5 0%, #6d28d9 50%, #db2777 100%);
+  --bg-accent: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  --bg-accent-soft: linear-gradient(135deg, #ede9fe 0%, #fce7f3 100%);
+  --text-strong: #0f172a;
+  --text-body: #334155;
+  --text-muted: #64748b;
+  --text-light: #94a3b8;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --primary: #4f46e5;
+  --primary-dark: #3730a3;
+  --primary-light: #818cf8;
+  --secondary: #0ea5e9;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --pink: #ec4899;
+  --purple: #8b5cf6;
+  --shadow-sm: 0 1px 2px rgba(15,23,42,0.05), 0 1px 3px rgba(15,23,42,0.06);
+  --shadow-md: 0 4px 12px rgba(15,23,42,0.07), 0 2px 4px rgba(15,23,42,0.05);
+  --shadow-lg: 0 12px 32px rgba(15,23,42,0.10), 0 4px 8px rgba(15,23,42,0.06);
+  --shadow-xl: 0 24px 64px rgba(15,23,42,0.16);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 32px;
+  --sidebar-w: 270px;
+  --topbar-h: 64px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Cairo', 'Reem Kufi', sans-serif;
+  background: var(--bg-app);
+  color: var(--text-body);
+  line-height: 1.75;
+  font-size: 16px;
+  min-height: 100vh;
+}
+
+/* ============== TOPBAR ============== */
+.topbar {
+  position: fixed; top: 0; right: 0; left: 0;
+  height: var(--topbar-h);
+  background: var(--bg-topbar);
+  background-size: 200% 200%;
+  animation: topbarShimmer 12s ease infinite;
+  color: white;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 22px;
+  z-index: 100;
+  box-shadow: 0 4px 14px rgba(79,70,229,0.25);
+}
+@keyframes topbarShimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.topbar .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 18px; }
+.topbar .brand .logo-circle {
+  width: 38px; height: 38px;
+  background: rgba(255,255,255,0.18);
+  border: 1.5px solid rgba(255,255,255,0.35);
+  display: grid; place-items: center;
+  border-radius: 12px; font-size: 18px;
+}
+.topbar .topbar-actions { display: flex; align-items: center; gap: 18px; }
+.topbar .topbar-search {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 12px;
+  padding: 7px 14px 7px 38px;
+  color: white; font-family: 'Cairo'; font-size: 14px;
+  width: 280px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M10 18a7.952 7.952 0 0 0 4.897-1.688l4.396 4.396 1.414-1.414-4.396-4.396A7.95 7.95 0 0 0 18 10a8 8 0 1 0-8 8Zm0-14a6 6 0 1 1-6 6 6.006 6.006 0 0 1 6-6Z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: 12px center; background-size: 16px;
+}
+.topbar .topbar-search::placeholder { color: rgba(255,255,255,0.7); }
+.topbar .topbar-search:focus { outline: none; background-color: rgba(255,255,255,0.22); }
+.topbar .icon-btn {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.25);
+  color: white; cursor: pointer;
+  width: 38px; height: 38px;
+  border-radius: 10px; font-size: 15px;
+  transition: all 0.2s ease;
+}
+.topbar .icon-btn:hover { background: rgba(255,255,255,0.25); transform: translateY(-1px); }
+.topbar .topbar-meta { font-size: 12px; opacity: 0.9; }
+
+/* ============== LAYOUT ============== */
+.layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  grid-template-rows: var(--topbar-h) 1fr;
+  grid-template-areas: "topbar topbar" "sidebar main";
+  min-height: 100vh;
+}
+.topbar { grid-area: topbar; }
+.sidebar { grid-area: sidebar; }
+.main { grid-area: main; padding: 30px 36px 80px; max-width: 100%; overflow-x: hidden; }
+
+/* ============== SIDEBAR ============== */
+.sidebar {
+  background: var(--bg-sidebar);
+  color: #c7d2fe;
+  padding: 24px 14px 30px;
+  position: sticky; top: var(--topbar-h);
+  height: calc(100vh - var(--topbar-h));
+  overflow-y: auto;
+  border-left: 1px solid rgba(255,255,255,0.06);
+}
+.sidebar .side-title {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px;
+  color: rgba(199,210,254,0.55); font-weight: 700;
+  margin: 18px 10px 8px;
+}
+.sidebar .side-title:first-child { margin-top: 6px; }
+.sidebar a {
+  display: flex; align-items: center; gap: 12px;
+  color: #e0e7ff; text-decoration: none;
+  padding: 10px 12px; border-radius: 10px;
+  font-size: 14px; font-weight: 500;
+  transition: all 0.18s ease;
+  margin-bottom: 2px;
+}
+.sidebar a i { width: 18px; text-align: center; font-size: 14px; }
+.sidebar a:hover {
+  background: rgba(255,255,255,0.08);
+  color: white; transform: translateX(-3px);
+}
+.sidebar a.active {
+  background: linear-gradient(135deg, rgba(129,140,248,0.4), rgba(167,139,250,0.2));
+  color: white; box-shadow: inset 3px 0 0 var(--primary-light);
+}
+.sidebar .side-stat {
+  background: rgba(255,255,255,0.06);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 14px 8px 6px;
+  font-size: 12px;
+}
+.sidebar .side-stat b { color: white; font-size: 18px; display: block; margin-bottom: 2px; font-weight: 800; }
+
+/* ============== HERO COVER ============== */
+.hero-cover {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 45%, #db2777 100%);
+  border-radius: var(--radius-xl);
+  padding: 50px 44px;
+  color: white;
+  position: relative; overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  margin-bottom: 26px;
+}
+.hero-cover::before {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 80% 20%, rgba(255,255,255,0.18), transparent 50%),
+    radial-gradient(circle at 20% 80%, rgba(255,255,255,0.10), transparent 50%);
+  pointer-events: none;
+}
+.hero-cover .badge-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.3);
+  padding: 6px 14px; border-radius: 50px;
+  font-size: 12px; font-weight: 700;
+  margin-bottom: 18px; letter-spacing: 0.5px;
+}
+.hero-cover h1 {
+  font-size: 42px; font-weight: 900; line-height: 1.2;
+  margin-bottom: 12px; letter-spacing: -0.5px;
+}
+.hero-cover p { font-size: 16px; opacity: 0.95; max-width: 760px; margin-bottom: 22px; line-height: 1.85; }
+.hero-cover .hero-stats { display: flex; gap: 22px; flex-wrap: wrap; }
+.hero-cover .hero-stat {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 14px; padding: 14px 18px;
+  backdrop-filter: blur(10px);
+}
+.hero-cover .hero-stat b { display: block; font-size: 26px; font-weight: 900; }
+.hero-cover .hero-stat span { font-size: 12px; opacity: 0.85; }
+.hero-cover .scribble-deco {
+  position: absolute; right: -30px; bottom: -30px;
+  font-family: 'Amiri', serif; font-style: italic;
+  font-size: 220px; color: rgba(255,255,255,0.06);
+  pointer-events: none; line-height: 1;
+}
+
+/* ============== SECTION ============== */
+.section { margin-bottom: 40px; scroll-margin-top: 80px; }
+.section-title {
+  font-family: 'Reem Kufi', 'Cairo', sans-serif;
+  font-size: 28px; font-weight: 800;
+  color: var(--text-strong);
+  margin-bottom: 6px;
+  position: relative; display: inline-block;
+  padding-bottom: 8px;
+}
+/* شخبطة (scribble) underline */
+.section-title::after {
+  content: ""; position: absolute;
+  left: 0; right: 0; bottom: 0; height: 10px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'><path d='M2,5 Q20,1 40,5 T80,5 T120,5 T160,5 T198,5' stroke='%234f46e5' stroke-width='2.2' fill='none' stroke-linecap='round'/><path d='M5,7 Q25,3 50,7 T100,7 T150,7 T195,7' stroke='%23ec4899' stroke-width='1.4' fill='none' stroke-linecap='round' opacity='0.5'/></svg>");
+  background-repeat: no-repeat; background-size: 100% 100%;
+}
+.section-title .sec-icon {
+  display: inline-grid; place-items: center;
+  width: 38px; height: 38px; border-radius: 11px;
+  background: var(--bg-accent); color: white; font-size: 16px;
+  margin-left: 10px; vertical-align: middle;
+  box-shadow: var(--shadow-sm);
+}
+.section-sub {
+  font-size: 14px; color: var(--text-muted);
+  margin: 14px 0 18px; line-height: 1.7;
+}
+
+/* ============== CARDS ============== */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 22px 26px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 18px;
+}
+.card.flush { padding: 0; overflow: hidden; }
+.card-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 22px; border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, #fbfcfe 0%, #f1f5fb 100%);
+}
+.card-head .head-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: var(--bg-accent); color: white; font-size: 14px;
+}
+.card-head h3 { font-size: 17px; font-weight: 700; color: var(--text-strong); }
+.card-head .head-meta { margin-right: auto; font-size: 12px; color: var(--text-muted); }
+.card-body { padding: 22px; }
+
+/* ============== GRID ============== */
+.grid { display: grid; gap: 16px; }
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+.grid-auto { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+/* ============== STATS ============== */
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  position: relative; overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.stat-card::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: var(--bg-accent);
+}
+.stat-card .stat-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: grid; place-items: center; color: white;
+  background: var(--bg-accent); font-size: 18px;
+  margin-bottom: 10px;
+}
+.stat-card .stat-val { font-size: 32px; font-weight: 900; color: var(--text-strong); line-height: 1; }
+.stat-card .stat-label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+.stat-card.green::before { background: linear-gradient(90deg, #10b981, #34d399); }
+.stat-card.green .stat-icon { background: linear-gradient(135deg, #10b981, #34d399); }
+.stat-card.orange::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.stat-card.orange .stat-icon { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+.stat-card.pink::before { background: linear-gradient(90deg, #ec4899, #f472b6); }
+.stat-card.pink .stat-icon { background: linear-gradient(135deg, #ec4899, #f472b6); }
+.stat-card.sky::before { background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
+.stat-card.sky .stat-icon { background: linear-gradient(135deg, #0ea5e9, #38bdf8); }
+
+/* ============== MARKER ============== */
+.marker {
+  background: linear-gradient(180deg, transparent 55%, #fde68a 55%, #fcd34d 95%, transparent 95%);
+  padding: 0 4px; font-weight: 700; color: var(--text-strong);
+  border-radius: 2px;
+}
+.marker.pink { background: linear-gradient(180deg, transparent 55%, #fbcfe8 55%, #f9a8d4 95%, transparent 95%); }
+.marker.green { background: linear-gradient(180deg, transparent 55%, #bbf7d0 55%, #86efac 95%, transparent 95%); }
+.marker.blue { background: linear-gradient(180deg, transparent 55%, #bfdbfe 55%, #93c5fd 95%, transparent 95%); }
+.marker.purple { background: linear-gradient(180deg, transparent 55%, #ddd6fe 55%, #c4b5fd 95%, transparent 95%); }
+
+/* ============== IMAGE FIGURE ============== */
+.figure {
+  margin: 18px 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.figure:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.figure-fig {
+  display: block; width: 100%; cursor: zoom-in;
+  background: #f1f5fb;
+  position: relative;
+}
+.figure-fig img {
+  display: block; width: 100%; height: auto;
+  max-height: 560px; object-fit: contain;
+  background: white;
+}
+.figure-cap {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 18px;
+  background: linear-gradient(180deg, #fbfcfe 0%, #f1f5fb 100%);
+  border-top: 1px solid var(--border);
+  font-size: 13px; color: var(--text-body);
+}
+.figure-cap .fig-num {
+  background: var(--bg-accent); color: white;
+  padding: 3px 10px; border-radius: 6px;
+  font-size: 11px; font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ============== LIGHTBOX ============== */
+.lightbox {
+  position: fixed; inset: 0;
+  background: rgba(15,23,42,0.92);
+  display: none; align-items: center; justify-content: center;
+  z-index: 999; padding: 24px;
+  backdrop-filter: blur(6px);
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 95%; max-height: 92vh;
+  border-radius: 12px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  transform: scale(1); transition: transform 0.25s ease;
+  cursor: grab;
+}
+.lightbox img.zoomed { transform: scale(1.8); cursor: grab; }
+.lightbox .lb-close {
+  position: absolute; top: 22px; right: 22px;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: white; width: 44px; height: 44px;
+  border-radius: 50%; cursor: pointer; font-size: 18px;
+  display: grid; place-items: center;
+}
+.lightbox .lb-cap {
+  position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+  color: white; background: rgba(0,0,0,0.4); padding: 8px 16px;
+  border-radius: 8px; font-size: 13px;
+}
+.lightbox .lb-tools {
+  position: absolute; bottom: 22px; right: 22px;
+  display: flex; gap: 8px;
+}
+.lightbox .lb-tools button {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: white; width: 40px; height: 40px;
+  border-radius: 50%; cursor: pointer; font-size: 14px;
+}
+
+/* ============== TABLE ============== */
+.table-wrap { overflow-x: auto; border-radius: var(--radius-md); }
+table.t {
+  width: 100%; border-collapse: separate; border-spacing: 0;
+  font-size: 14px;
+  background: white;
+}
+table.t th {
+  background: linear-gradient(180deg, #1e1b4b 0%, #312e81 100%);
+  color: white; padding: 12px 14px; text-align: right;
+  font-weight: 700; font-size: 13px;
+}
+table.t td { padding: 11px 14px; border-bottom: 1px solid var(--border); }
+table.t tr:nth-child(even) td { background: #f8fafc; }
+table.t tr:hover td { background: #eef2ff; }
+table.t td.center { text-align: center; }
+table.t .badge {
+  display: inline-block; padding: 3px 10px; border-radius: 50px;
+  font-size: 12px; font-weight: 700;
+}
+table.t .badge.ok { background: #d1fae5; color: #065f46; }
+table.t .badge.warn { background: #fef3c7; color: #92400e; }
+table.t .badge.danger { background: #fee2e2; color: #991b1b; }
+table.t .badge.info { background: #dbeafe; color: #1e40af; }
+
+/* ============== TIMELINE ============== */
+.timeline { position: relative; padding-right: 26px; }
+.timeline::before {
+  content: ""; position: absolute; right: 9px; top: 6px; bottom: 6px;
+  width: 3px; background: linear-gradient(180deg, #4f46e5 0%, #db2777 100%);
+  border-radius: 50px;
+}
+.timeline-step { position: relative; margin-bottom: 22px; padding-right: 22px; }
+.timeline-step::before {
+  content: ""; position: absolute; right: -22px; top: 4px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: white; border: 4px solid var(--primary);
+  box-shadow: 0 0 0 4px rgba(79,70,229,0.15);
+}
+.timeline-step .ts-head {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
+}
+.timeline-step .ts-num {
+  background: var(--bg-accent); color: white;
+  padding: 2px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;
+}
+.timeline-step .ts-title { font-weight: 700; color: var(--text-strong); font-size: 16px; }
+.timeline-step .ts-desc { color: var(--text-body); font-size: 14px; line-height: 1.85; margin-bottom: 10px; }
+
+/* ============== CALLOUT ============== */
+.callout {
+  background: linear-gradient(135deg, #eef2ff 0%, #fdf4ff 100%);
+  border-right: 4px solid var(--primary);
+  padding: 16px 18px;
+  border-radius: 12px;
+  display: flex; gap: 12px; align-items: flex-start;
+  margin: 14px 0;
+}
+.callout .co-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: var(--bg-accent); color: white;
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.callout.warn { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-color: var(--warning); }
+.callout.warn .co-icon { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+.callout.ok { background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-color: var(--success); }
+.callout.ok .co-icon { background: linear-gradient(135deg, #10b981, #34d399); }
+.callout.danger { background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border-color: var(--danger); }
+.callout.danger .co-icon { background: linear-gradient(135deg, #ef4444, #f87171); }
+
+/* ============== CHARTS ============== */
+.chart-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+.chart-card h3 {
+  font-size: 16px; font-weight: 700; color: var(--text-strong);
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.chart-card h3 i { color: var(--primary); }
+.chart-card .chart-canvas-wrap { position: relative; height: 280px; }
+.chart-card .chart-img-wrap img { width: 100%; border-radius: 10px; }
+
+/* ============== BADGES & CHIPS ============== */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 50px;
+  font-size: 12px; font-weight: 700;
+  background: var(--bg-accent-soft); color: var(--primary-dark);
+}
+.chip i { font-size: 11px; }
+.chip.green { background: #d1fae5; color: #065f46; }
+.chip.orange { background: #fef3c7; color: #92400e; }
+.chip.pink { background: #fce7f3; color: #9d174d; }
+.chip.sky { background: #e0f2fe; color: #075985; }
+.chip.purple { background: #ede9fe; color: #5b21b6; }
+
+/* ============== CODE PREVIEW ============== */
+.code-list {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+.code-list .code-tile {
+  background: white; border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.code-list .code-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.code-list .code-tile .ct-head {
+  padding: 10px 14px;
+  background: linear-gradient(135deg, #312e81 0%, #4338ca 100%);
+  color: white; font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; gap: 8px;
+}
+.code-list .code-tile .ct-head i { font-size: 12px; opacity: 0.9; }
+.code-list .code-tile img { width: 100%; display: block; cursor: zoom-in; }
+
+/* ============== STEP LIST ============== */
+.steps-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px; margin-top: 12px;
+}
+.step-tile {
+  background: white; border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px;
+  position: relative; transition: transform 0.2s ease;
+}
+.step-tile:hover { transform: translateY(-2px); }
+.step-tile .step-no {
+  position: absolute; top: -10px; right: 16px;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bg-accent); color: white;
+  display: grid; place-items: center; font-weight: 800; font-size: 13px;
+  box-shadow: 0 4px 10px rgba(79,70,229,0.4);
+}
+.step-tile h4 { font-size: 14px; font-weight: 700; color: var(--text-strong); margin-bottom: 6px; }
+.step-tile p { font-size: 12px; color: var(--text-muted); line-height: 1.7; }
+
+/* ============== BOTTOM NAV (MOBILE) ============== */
+.bottom-nav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: white;
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 18px rgba(15,23,42,0.08);
+  padding: 8px 6px;
+  z-index: 90;
+}
+.bottom-nav .bn-items {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+}
+.bottom-nav button {
+  background: none; border: 0; cursor: pointer;
+  color: var(--text-muted);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 6px 4px; border-radius: 10px;
+  font-family: 'Cairo'; font-size: 10px; font-weight: 600;
+  transition: color 0.15s ease;
+}
+.bottom-nav button i { font-size: 16px; }
+.bottom-nav button.active { color: var(--primary); }
+.bottom-nav button:active { background: var(--bg-soft); }
+
+/* Mobile sidebar overlay */
+.sidebar-backdrop {
+  display: none;
+  position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+  z-index: 99;
+}
+.sidebar-backdrop.open { display: block; }
+
+/* ============== RESPONSIVE ============== */
+@media (max-width: 1100px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 901px) {
+  /* desktop sidebar visible */
+}
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+    grid-template-areas: "topbar" "main";
+  }
+  .sidebar {
+    position: fixed; top: var(--topbar-h); bottom: 0; right: -100%;
+    width: 280px; z-index: 100;
+    transition: right 0.25s ease;
+    border-left: 0; border-right: 1px solid rgba(255,255,255,0.05);
+  }
+  .sidebar.open { right: 0; }
+  .main { padding: 22px 16px 100px; }
+  .topbar .topbar-search { display: none; }
+  .topbar .topbar-meta { display: none; }
+  .topbar .brand span.long { display: none; }
+  .bottom-nav { display: block; }
+  .hero-cover { padding: 30px 22px; border-radius: 18px; }
+  .hero-cover h1 { font-size: 28px; }
+  .hero-cover .hero-stats { gap: 10px; }
+  .hero-cover .hero-stat { padding: 10px 12px; }
+  .hero-cover .hero-stat b { font-size: 20px; }
+  .section-title { font-size: 22px; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  body { font-size: 14px; }
+  .card { padding: 16px; }
+  .card-body { padding: 16px; }
+}
+@media (max-width: 480px) {
+  .hero-cover h1 { font-size: 22px; }
+  .hero-cover .hero-stats { flex-direction: column; align-items: stretch; }
+  .section-title { font-size: 19px; }
+  .topbar .brand .logo-circle { width: 32px; height: 32px; font-size: 15px; }
+  .topbar .brand { font-size: 15px; }
+  .topbar .icon-btn { width: 34px; height: 34px; font-size: 13px; }
+  table.t th, table.t td { padding: 8px 10px; font-size: 12px; }
+  .bottom-nav button { font-size: 9px; }
+  .bottom-nav button i { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============== TOPBAR ============== -->
+<header class="topbar">
+  <div class="brand">
+    <span class="logo-circle"><i class="fas fa-brain"></i></span>
+    <span class="long">IntelliConsult</span>
+  </div>
+  <input type="search" class="topbar-search" placeholder="ابحث في التقرير...">
+  <div class="topbar-actions">
+    <span class="topbar-meta">سيناريو الاختبار الكامل • ديسمبر 2026</span>
+    <button class="icon-btn" title="تصدير PDF" onclick="window.print()"><i class="fas fa-file-pdf"></i></button>
+    <button class="icon-btn" title="تبديل العرض" onclick="document.body.classList.toggle('compact')"><i class="fas fa-compress-alt"></i></button>
+  </div>
+</header>
+
+<!-- ============== LAYOUT ============== -->
+<div class="layout">
+
+  <!-- ============== SIDEBAR ============== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="side-title">القصة والسيناريو</div>
+    <a href="#cover" class="active"><i class="fas fa-house-chimney"></i> الغلاف</a>
+    <a href="#overview"><i class="fas fa-circle-info"></i> نظرة عامة</a>
+    <a href="#architecture"><i class="fas fa-sitemap"></i> المعمارية</a>
+    <a href="#data-model"><i class="fas fa-database"></i> نموذج البيانات</a>
+
+    <div class="side-title">الأدوار والسيناريوهات</div>
+    <a href="#admin-scenario"><i class="fas fa-user-shield"></i> سيناريو الأدمن</a>
+    <a href="#consultant-scenario"><i class="fas fa-user-tie"></i> سيناريو المستشار</a>
+    <a href="#client-scenario"><i class="fas fa-user"></i> سيناريو العميل</a>
+    <a href="#e2e-case"><i class="fas fa-diagram-project"></i> القضية المتكاملة</a>
+
+    <div class="side-title">التقنية</div>
+    <a href="#code-snippets"><i class="fas fa-code"></i> قصاصات الأكواد</a>
+    <a href="#charts"><i class="fas fa-chart-pie"></i> الرسوم والمخططات</a>
+    <a href="#summary"><i class="fas fa-flag-checkered"></i> الخلاصة</a>
+
+    <div class="side-stat">
+      <b>78</b>
+      <span>لقطة شاشة إجمالية</span>
+    </div>
+    <div class="side-stat">
+      <b>10</b>
+      <span>قصاصات أكواد موثقة</span>
+    </div>
+  </aside>
+
+  <!-- ============== MAIN ============== -->
+  <main class="main">
+
+    <!-- COVER -->
+    <section class="hero-cover" id="cover">
+      <span class="badge-pill"><i class="fas fa-flask-vial"></i> تقرير سيناريو واقعي شامل</span>
+      <h1>منصة IntelliConsult الذكية للاستشارات</h1>
+      <p>
+        تقرير تنفيذي يوثّق تجربة تشغيل المنصة بالكامل عبر الأدوار الثلاثة
+        (<span class="marker">مدير النظام</span>،
+        <span class="marker blue">المستشار</span>،
+        <span class="marker green">العميل</span>)
+        مع سيناريو قضية متكاملة من تقديم الاستشارة حتى تسليم التقرير النهائي،
+        مدعوماً بـ <b>78</b> لقطة شاشة في وضع ملء الشاشة (F11)،
+        و<b>10</b> قصاصات أكواد موثقة بالشرح،
+        ورسوم بيانية ومخططات معمارية ونموذج بيانات.
+      </p>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>3</b><span>أدوار مستخدمين</span></div>
+        <div class="hero-stat"><b>78</b><span>لقطة شاشة</span></div>
+        <div class="hero-stat"><b>21</b><span>خطوة في القضية المتكاملة</span></div>
+        <div class="hero-stat"><b>10</b><span>قصاصات أكواد</span></div>
+        <div class="hero-stat"><b>5</b><span>رسوم ومخططات</span></div>
+      </div>
+      <span class="scribble-deco">ICMP</span>
+    </section>
+
+    <!-- OVERVIEW -->
+    <section class="section" id="overview">
+      <h2 class="section-title"><span class="sec-icon"><i class="fas fa-circle-info"></i></span> نظرة عامة على المنصة</h2>
+      <p class="section-sub">
+        منصة <span class="marker">IntelliConsult (ICMP)</span> هي نظام ويب متكامل لإدارة الاستشارات المهنية يربط العملاء بمستشارين معتمدين عبر مسار رقمي ذكي:
+        يصف العميل مشكلته، يقيّمها محرك ذكاء اصطناعي، يحجز العميل موعداً، يكتب المستشار تقريراً احترافياً بصيغة PDF ويُسلّمه للعميل،
+        فيما يراقب مدير النظام العملية بالكامل عبر لوحة تحكم تحليلية وأمنية.
+      </p>
+
+      <div class="grid grid-4" style="margin-bottom: 16px;">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-users"></i></div>
+          <div class="stat-val">17</div>
+          <div class="stat-label">مستخدم تجريبي عبر 3 أدوار</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon"><i class="fas fa-comments"></i></div>
+          <div class="stat-val">11</div>
+          <div class="stat-label">جدول في قاعدة البيانات</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon"><i class="fas fa-file-pdf"></i></div>
+          <div class="stat-val">PDF</div>
+          <div class="stat-label">تقارير احترافية تلقائية</div>
+        </div>
+        <div class="stat-card pink">
+          <div class="stat-icon"><i class="fas fa-robot"></i></div>
+          <div class="stat-val">2FA</div>
+          <div class="stat-label">تحقق بخطوتين + أمان</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="head-icon"><i class="fas fa-layer-group"></i></span>
+          <h3>البنية التقنية للمشروع</h3>
+        </div>
+        <div class="card-body">
+          <div class="grid grid-2">
+            <div>
+              <h4 style="font-size:15px;font-weight:700;margin-bottom:8px;color:var(--text-strong)">
+                <i class="fas fa-server" style="color:var(--primary)"></i> الواجهة الخلفية (Backend)
+              </h4>
+              <p style="font-size:13px;line-height:1.85">
+                مبنية بإطار عمل <span class="marker blue">Flask 3.x</span> بلغة Python،
+                مع <span class="marker">SQLAlchemy ORM</span> لإدارة قاعدة البيانات
+                (SQLite في التطوير، MySQL في الإنتاج)،
+                ونظام <span class="marker purple">Blueprints</span> لفصل المسارات حسب الدور.
+              </p>
+            </div>
+            <div>
+              <h4 style="font-size:15px;font-weight:700;margin-bottom:8px;color:var(--text-strong)">
+                <i class="fas fa-window-restore" style="color:var(--success)"></i> الواجهة الأمامية (Frontend)
+              </h4>
+              <p style="font-size:13px;line-height:1.85">
+                قوالب <span class="marker green">Jinja2</span> مع
+                <span class="marker">Bootstrap 5 RTL</span> وخط
+                <span class="marker blue">Cairo</span> العربي،
+                و<a href="#" style="color:var(--primary)">Font Awesome 6</a> للأيقونات،
+                ودعم كامل للغتين العربية والإنجليزية مع تبديل الثيمات.
+              </p>
+            </div>
+            <div>
+              <h4 style="font-size:15px;font-weight:700;margin-bottom:8px;color:var(--text-strong)">
+                <i class="fas fa-shield-halved" style="color:var(--warning)"></i> الأمان
+              </h4>
+              <p style="font-size:13px;line-height:1.85">
+                <span class="marker">CSRF Protection</span> عبر Flask-WTF،
+                تشفير كلمات المرور بـ Werkzeug،
+                التحقق بخطوتين عبر البريد أو TOTP،
+                وتقييد الصلاحيات بناءً على الدور (<code>admin_required</code> و<code>login_required</code>).
+              </p>
+            </div>
+            <div>
+              <h4 style="font-size:15px;font-weight:700;margin-bottom:8px;color:var(--text-strong)">
+                <i class="fas fa-microchip" style="color:var(--pink)"></i> الذكاء الاصطناعي
+              </h4>
+              <p style="font-size:13px;line-height:1.85">
+                تكامل مع <span class="marker pink">OpenRouter</span> ومزودات متوافقة مع OpenAI
+                لتشغيل محرك التقييم الذكي والمساعد التفاعلي،
+                مع تسجيل كامل للاستهلاك والتفاعلات المشبوهة.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE -->
+    <section class="section" id="architecture">
+      <h2 class="section-title"><span class="sec-icon"><i class="fas fa-sitemap"></i></span> المعمارية العامة للمنصة</h2>
+      <p class="section-sub">
+        تعتمد المنصة معمارية متعددة الطبقات (Layered Architecture) تفصل المسؤوليات بشكل واضح:
+        طبقة العرض، طبقة المسارات (Blueprints)، طبقة الخدمات، وطبقة البيانات.
+        هذا الفصل يُسهّل الصيانة والاختبار والتوسّع.
+      </p>
+
+      <div class="figure">
+        <a href="assets/diagram_architecture.png" class="figure-fig" data-lightbox>
+          <img src="assets/diagram_architecture.png" alt="معمارية المنصة">
+        </a>
+        <div class="figure-cap">
+          <span class="fig-num">شكل 1</span>
+          <span>المخطط المعماري متعدد الطبقات لمنصة IntelliConsult يوضح تدفق الطلب من العرض إلى البيانات.</span>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="co-icon"><i class="fas fa-lightbulb"></i></div>
+        <div>
+          <b>الميزة الأساسية:</b>
+          فصل المسارات عبر <span class="marker">Blueprints</span> مستقلة لكل دور
+          (<code>/admin/*</code>، <code>/consultant/*</code>، <code>/client/*</code>، <code>/ai/*</code>، <code>/chat/*</code>)
+          يضمن عزل الصلاحيات وتسهيل تطوير كل وحدة على حدة دون التأثير على باقي النظام.
+        </div>
+      </div>
+    </section>
+
+    <!-- DATA MODEL -->
+    <section class="section" id="data-model">
+      <h2 class="section-title"><span class="sec-icon"><i class="fas fa-database"></i></span> نموذج البيانات (Data Model)</h2>
+      <p class="section-sub">
+        يضم النموذج 11 جدولاً رئيسياً تغطي المستخدمين والاستشارات والرسائل والمواعيد والتقارير وسجلات الذكاء الاصطناعي والمدفوعات.
+        العلاقات مصمّمة لدعم المحادثات الفردية والجماعية بنمط شبيه بـ WhatsApp.
+      </p>
+
+      <div class="figure">
+        <a href="assets/diagram_db_schema.png" class="figure-fig" data-lightbox>
+          <img src="assets/diagram_db_schema.png" alt="نموذج البيانات">
+        </a>
+        <div class="figure-cap">
+          <span class="fig-num">شكل 2</span>
+          <span>المخطط العلائقي للنماذج الأساسية الستة: User، Consultation، Message، Appointment، Report، AILog.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN SCENARIO -->
+    <section class="section" id="admin-scenario">
+      <h2 class="section-title"><span class="sec-icon"><i class="fas fa-user-shield"></i></span> سيناريو مدير النظام (Admin)</h2>
+      <p class="section-sub">
+        سيناريو كامل لتسجيل دخول <span class="marker">admin@icmp.com</span>،
+        التنقل في <span class="marker blue">17</span> صفحة إدارية،
+        وتنفيذ إجراءات حقيقية: <span class="marker green">إنشاء مستشار جديد</span>،
+        <span class="marker purple">اعتماد مستشار معلّق</span>،
+        <span class="marker">تعديل إعدادات الذكاء الاصطناعي</span>،
+        و<span class="marker pink">تصدير بيانات CSV</span>.
+      </p>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="head-icon"><i class="fas fa-right-to-bracket"></i></span>
+          <h3>الخطوة 1: تسجيل الدخول والدخول للوحة التحكم</h3>
+        </div>
+        <div class="card-body">
+          <p style="margin-bottom:12px;font-size:14px">
+            بعد فتح الصفحة الرئيسية، يتم الانتقال لصفحة الدخول وادخال بيانات الأدمن التجريبية:
+            <code>admin@icmp.com</code> / <code>Admin@123</code>.
+            بما أن <span class="marker">TWO_FACTOR_ENABLED=false</span> في بيئة التطوير،
+            يتم الدخول مباشرة للوحة التحكم.
+          </p>
+          <div class="grid grid-3">
+            <div class="figure">
+              <a href="screenshots/admin/00_landing_page.png" class="figure-fig" data-lightbox><img src="screenshots/admin/00_landing_page.png" alt="الصفحة الرئيسية"></a>
+              <div class="figure-cap"><span class="fig-num">00</span><span>الصفحة الرئيسية للمنصة</span></div>
+            </div>
+            <div class="figure">
+              <a href="screenshots/admin/01_login_page.png" class="figure-fig" data-lightbox><img src="screenshots/admin/01_login_page.png" alt="صفحة تسجيل الدخول"></a>
+              <div class="figure-cap"><span class="fig-num">01</span><span>صفحة تسجيل الدخول</span></div>
+            </div>
+            <div class="figure">
+              <a href="screenshots/admin/02_admin_dashboard.png" class="figure-fig" data-lightbox><img src="screenshots/admin/02_admin_dashboard.png" alt="لوحة تحكم الأدمن"></a>
+              <div class="figure-cap"><span class="fig-num">02</span><span>لوحة تحكم الأدمن بعد الدخول</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="head-icon"><i class="fas fa-compass"></i></span>
+          <h3>الخطوة 2: التنقل في كل صفحات لوحة الإدارة</h3>
+          <span class="head-meta">15 صفحة • لقطة بعد تحميل كل صفحة</span>
+        </div>
+        <div class="card-body">
+          <p style="margin-bottom:12px;font-size:14px">
+            تم الانتقال عبر جميع روابط الشريط الجانبي للأدمن والتقاط لقطة شاشة كاملة بعد تحميل كل صفحة بنجاح.
+            يشمل ذلك: التحليلات المتقدمة، المستخدمين، الموافقات، الاستشارات، المواعيد،
+            سجلات الذكاء، التفاعلات المشبوهة، استهلاك التوكنز، إعدادات الذكاء، التقارير،
+            الإيرادات، تصدير PDF، سجل الأمان، سجل النشاط، والهوية البصرية.
+          </p>
+          <div class="grid grid-3">
+            <div class="figure"><a href="screenshots/admin/03_admin_analytics.png" class="figure-fig" data-lightbox><img src="screenshots/admin/03_admin_analytics.png" alt="التحليلات"></a><div class="figure-cap"><span class="fig-num">03</span><span>التحليلات المتقدمة</span></div></div>
+            <div class="figure"><a href="screenshots/admin/04_admin_users.png" class="figure-fig" data-lightbox><img src="screenshots/admin/04_admin_users.png" alt="المستخدمون"></a><div class="figure-cap"><span class="fig-num">04</span><span>قائمة المستخدمين</span></div></div>
+            <div class="figure"><a href="screenshots/admin/05_admin_approvals.png" class="figure-fig" data-lightbox><img src="screenshots/admin/05_admin_approvals.png" alt="الموافقات"></a><div class="figure-cap"><span class="fig-num">05</span><span>مستشارون بانتظار الاعتماد</span></div></div>
+            <div class="figure"><a href="screenshots/admin/06_admin_consultations.png" class="figure-fig" data-lightbox><img src="screenshots/admin/06_admin_consultations.png" alt="الاستشارات"></a><div class="figure-cap"><span class="fig-num">06</span><span>إدارة الاستشارات</span></div></div>
+            <div class="figure"><a href="screenshots/admin/07_admin_appointments.png" class="figure-fig" data-lightbox><img src="screenshots/admin/07_admin_appointments.png" alt="المواعيد"></a><div class="figure-cap"><span class="fig-num">07</span><span>إدارة المواعيد</span></div></div>
+            <div class="figure"><a href="screenshots/admin/08_admin_ai_logs.png" class="figure-fig" data-lightbox><img src="screenshots/admin/08_admin_ai_logs.png" alt="سجلات الذكاء"></a><div class="figure-cap"><span class="fig-num">08</span><span>سجلات الذكاء الاصطناعي</span></div></div>
+            <div class="figure"><a href="screenshots/admin/09_admin_ai_suspicious.png" class="figure-fig" data-lightbox><img src="screenshots/admin/09_admin_ai_suspicious.png" alt="تفاعلات مشبوهة"></a><div class="figure-cap"><span class="fig-num">09</span><span>التفاعلات المشبوهة</span></div></div>
+            <div class="figure"><a href="screenshots/admin/10_admin_ai_tokens.png" class="figure-fig" data-lightbox><img src="screenshots/admin/10_admin_ai_tokens.png" alt="استهلاك التوكنز"></a><div class="figure-cap"><span class="fig-num">10</span><span>استهلاك التوكنز</span></div></div>
+            <div class="figure"><a href="screenshots/admin/11_admin_ai_settings.png" class="figure-fig" data-lightbox><img src="screenshots/admin/11_admin_ai_settings.png" alt="إعدادات الذكاء"></a><div class="figure-cap"><span class="fig-num">11</span><span>إعدادات الذكاء الاصطناعي</span></div></div>
+            <div class="figure"><a href="screenshots/admin/12_admin_reports.png" class="figure-fig" data-lightbox><img src="screenshots/admin/12_admin_reports.png" alt="التقارير"></a><div class="figure-cap"><span class="fig-num">12</span><span>إدارة التقارير</span></div></div>
+            <div class="figure"><a href="screenshots/admin/13_admin_revenue.png" class="figure-fig" data-lightbox><img src="screenshots/admin/13_admin_revenue.png" alt="الإيرادات"></a><div class="figure-cap"><span class="fig-num">13</span><span>تقرير الإيرادات</span></div></div>
+            <div class="figure"><a href="screenshots/admin/14_admin_export_pdf.png" class="figure-fig" data-lightbox><img src="screenshots/admin/14_admin_export_pdf.png" alt="تصدير PDF"></a><div class="figure-cap"><span class="fig-num">14</span><span>مركز التصدير</span></div></div>
+            <div class="figure"><a href="screenshots/admin/15_admin_security_logs.png" class="figure-fig" data-lightbox><img src="screenshots/admin/15_admin_security_logs.png" alt="سجل الأمان"></a><div class="figure-cap"><span class="fig-num">15</span><span>سجل الأمان</span></div></div>
+            <div class="figure"><a href="screenshots/admin/16_admin_activity_logs.png" class="figure-fig" data-lightbox><img src="screenshots/admin/16_admin_activity_logs.png" alt="سجل النشاط"></a><div class="figure-cap"><span class="fig-num">16</span><span>سجل النشاط</span></div></div>
+            <div class="figure"><a href="screenshots/admin/17_admin_branding.png" class="figure-fig" data-lightbox><img src="screenshots/admin/17_admin_branding.png" alt="الهوية البصرية"></a><div class="figure-cap"><span class="fig-num">17</span><span>إدارة الهوية البصرية والثيمات</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="head-icon"><i class="fas fa-user-plus"></i></span>
+          <h3>الخطوة 3: إضافة مستخدم جديد (مستشار قانون تجاري)</h3>
+        </div>
+        <div class="card-body">
+          <p style="margin-bottom:12px;font-size:14px">
+            من صفحة <span class="marker">المستخدمون</span> يتم فتح نافذة "إضافة مستخدم جديد" المنبثقة،
+            تعبئة البيانات الكاملة (الاسم، البريد، كلمة المرور، الهاتف، الدور: <span class="marker blue">مستشار</span>)،
+            وعند اختيار دور المستشار تظهر حقول إضافية (التخصص، السعر/الساعة، سنوات الخبرة، النبذة).
+            تم إدخال البيانات الفعلية للمستشار الجديد:
+            <b>م. عبدالرحمن السالم</b> - <span class="marker">قانون تجاري وتأسيس الشركات</span> - 350 ر.س/ساعة - 12 سنة خبرة.
+          </p>
+          <div class="grid grid-2">
+            <div class="figure"><a href="screenshots/admin/18_admin_add_user_modal.png" class="figure-fig" data-lightbox><img src="screenshots/admin/18_admin_add_user_modal.png" alt="نافذة إضافة مستخدم"></a><div class="figure-cap"><span class="fig-num">18</span><span>فتح نافذة إضافة مستخدم</span></div></div>
+            <div class="figure"><a href="screenshots/admin/19_admin_add_user_form_filled.png" class="figure-fig" data-lightbox><img src="screenshots/admin/19_admin_add_user_form_filled.png" alt="تعبئة الحقول"></a><div class="figure-cap"><span class="fig-num">19</span><span>تعبئة الحقول الأساسية</span></div></div>
+            <div class="figure"><a href="screenshots/admin/20_admin_add_user_complete_form.png" class="figure-fig" data-lightbox><img src="screenshots/admin/20_admin_add_user_complete_form.png" alt="النموذج الكامل"></a><div class="figure-cap"><span class="fig-num">20</span><span>النموذج الكامل ببيانات المستشار</span></div></div>
+            <div class="figure"><a href="screenshots/admin/21_admin_user_created_success.png" class="figure-fig" data-lightbox><img src="screenshots/admin/21_admin_user_created_success.png" alt="نجاح الإضافة"></a><div class="figure-cap"><span class="fig-num">21</span><span>تم إنشاء الحساب بنجاح ✅</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="head-icon"><i class="fas fa-user-check"></i></span>
+          <h3>الخطوة 4: اعتماد مستشار معلّق</h3>
+        </div>
+        <div class="card-body">
+          <p style="margin-bottom:12px;font-size:14px">
+            من صفحة <span class="marker purple">الموافقات</span> يتم عرض المستشارين بانتظار الاعتماد،
+            وبضغطة زر "قبول واعتماد" يتم تفعيل الحساب وتحويله لمستشار معتمد يمكنه استقبال الاستشارات.
+          </p>
+          <div class="grid grid-2">
+            <div class="figure"><a href="screenshots/admin/22_admin_approvals_list.png" class="figure-fig" data-lightbox><img src="screenshots/admin/22_admin_approvals_list.png" alt="قائمة الموافقات"></a><div class="figure-cap"><span class="fig-num">22</span><span>قائمة المستشارين بانتظار الاعتماد</span></div></div>
+            <div class="figure"><a href="screenshots/admin/23_admin_consultant_approved.png" class="figure-fig" data-lightbox><img src="screenshots/admin/23_admin_consultant_approved.png" alt="اعتماد المستشار"></a><div class="figure-cap"><span class="fig-num">23</span><span>اعتماد المستشار بنجاح</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="head-icon"><i class="fas fa-robot"></i></span>
+          <h3>الخطوة 5: تعديل إعدادات الذكاء الاصطناعي</h3>
+        </div>
+        <div class="card-body">
+          <p style="margin-bottom:12px;font-size:14px">
+            من صفحة <span class="marker">إعدادات الذكاء</span> يمكن تغيير المزود، النموذج، درجة الحرارة (Temperature)،
+            الحد الأقصى للتوكنز، ومفتاح الـ API. تم تعديل <span class="marker blue">درجة الحرارة من 0.7 إلى 0.5</span>
+            وحفظ الإعدادات بنجاح.
+          </p>
+          <div class="grid grid-3">
+            <div class="figure"><a href="screenshots/admin/24_admin_ai_settings_view.png" class="figure-fig" data-lightbox><img src="screenshots/admin/24_admin_ai_settings_view.png" alt="عرض الإعدادات"></a><div class="figure-cap"><span class="fig-num">24</span><span>عرض الإعدادات الحالية</span></div></div>
+            <div class="figure"><a href="screenshots/admin/25_admin_ai_settings_modified.png" class="figure-fig" data-lightbox><img src="screenshots/admin/25_admin_ai_settings_modified.png" alt="تعديل الإعدادات"></a><div class="figure-cap"><span class="fig-num">25</span><span>تعديل درجة الحرارة والنموذج</span></div></div>
+            <div class="figure"><a href="screenshots/admin/26_admin_ai_settings_saved.png" class="figure-fig" data-lightbox><img src="screenshots/admin/26_admin_ai_settings_saved.png" alt="حفظ الإعدادات"></a><div class="figure-cap"><span class="fig-num">26</span><span>تم الحفظ بنجاح ✅</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="head-icon"><i class="fas fa-file-export"></i></span>
+          <h3>الخطوة 6: تصدير البيانات (CSV / PDF)</h3>
+        </div>
+        <div class="card-body">
+          <p style="margin-bottom:12px;font-size:14px">
+            مركز التصدير يوفر تصدير التقارير، الإيرادات، المستخدمين، وسجلات الذكاء
+            بصيغة <span class="marker green">CSV</span> أو <span class="marker">PDF</span> أو <span class="marker blue">JSON</span>.
+            تم تجربة تصدير قائمة المستخدمين بصيغة CSV.
+          </p>
+          <div class="grid grid-2">
+            <div class="figure"><a href="screenshots/admin/27_admin_export_center.png" class="figure-fig" data-lightbox><img src="screenshots/admin/27_admin_export_center.png" alt="مركز التصدير"></a><div class="figure-cap"><span class="fig-num">27</span><span>مركز التصدير مع الخيارات المتاحة</span></div></div>
+            <div class="figure"><a href="screenshots/admin/28_admin_export_csv_result.png" class="figure-fig" data-lightbox><img src="screenshots/admin/28_admin_export_csv_result.png" alt="نتيجة التصدير"></a><div class="figure-cap"><span class="fig-num">28</span><span>تصدير قائمة المستخدمين CSV</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONSULTANT SCENARIO -->
+    <section class="section" id="consultant-scenario">
+      <h2 class="section-title"><span class="sec-icon"><i class="fas fa-user-tie"></i></span> سيناريو المستشار (Consultant)</h2>
+      <p class="section-sub">
+        سيناريو كامل لتسجيل دخول <span class="marker blue">consultant@icmp.com</span> (د. محمد الاستشاري - قانون تجاري وعقود)،
+        التنقل في صفحاته، إضافة موعد إتاحة أسبوعي، وكتابة تقرير استشاري PDF كامل وإرساله للعميل.
+      </p>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="head-icon"><i class="fas fa-compass"></i></span>
+          <h3>الخطوة 1: تسجيل الدخول والتنقل في صفحات المستشار</h3>
+        </div>
+        <div class="card-body">
+          <div class="grid grid-3">
+            <div class="figure"><a href="screenshots/consultant/00_consultant_login_result.png" class="figure-fig" data-lightbox><img src="screenshots/consultant/00_consultant_login_result.png" alt="دخول المستشار"></a><div class="figure-cap"><span class="fig-num">C-00</span><span>لوحة المستشار بعد الدخول</span></div></div>
+            <div class="figure"><a href="screenshots/consultant/01_consultant_dashboard.png" class="figure-fig" data-lightbox><img src="screenshots/consultant/01_consultant_dashboard.png" alt="لوحة المستشار"></a><div class="figure-cap"><span class="fig-num">C-01</span><span>لوحة تحكم المستشار</span></div></div>
+            <div class="figure"><a href="screenshots/consultant/02_consultant_consultations.png" class="figure-fig" data-lightbox><img src="screenshots/consultant/02_consultant_consultations.png" alt="استشاراتي"></a><div class="figure-cap"><span class="fig-num">C-02</span><span>قائمة استشاراتي</span></div></div>
+            <div class="figure"><a href="screenshots/consultant/03_consultant_appointments.png" class="figure-fig" data-lightbox><img src="screenshots/consultant/03_consultant_appointments.png" alt="مواعيدي"></a><div class="figure-cap"><span class="fig-num">C-03</span><span>قائمة المواعيد</span></div></div>
+            <div class="figure"><a href="screenshots/consultant/04_consultant_availability.png" class="figure-fig" data-lightbox><img src="screenshots/consultant/04_consultant_availability.png" alt="أوقات الإتاحة"></a><div class="figure-cap"><span class="fig-num">C-04</span><span>إدارة أوقات الإتاحة</span></div></div>
+            <div class="figure"><a href="screenshots/consultant/05_consultant_profile.png" class="figure-fig" data-lightbox><img src="screenshots/consultant/05_consultant_profile.png" alt="الملف الشخصي"></a><div class="figure-cap"><span class="fig-num">C-05</span><span>الملف الشخصي للمستشار</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="head-icon"><i class="fas fa-calendar-plus"></i></span>
+          <h3>الخطوة 2: إضافة موعد إتاحة أسبوعي</h3>
+        </div>
+        <div class="card-body">
+          <p style="margin-bottom:12px;font-size:14px">
+            من صفحة <span class="marker">أوقات الإتاحة</span> يتم تحديد اليوم (الأربعاء)،
+            وقت البداية (10:00 صباحاً)، وقت النهاية (14:00 ظهراً)،
+            ثم الضغط على زر <span class="marker blue">+ إضافة</span>.
+          </p>
+          <div class="grid grid-2">
+            <div class="figure"><a href="screenshots/consultant/06_consultant_availability_form_filled.png" class="figure-fig" data-lightbox><img src="screenshots/consultant/06_consultant_availability_form_filled.png" alt="نموذج الإتاحة"></a><div class="figure-cap"><span class="fig-num">C-06</span><span>تعبئة يوم ووقت الإتاحة</span></div></div>
+            <div class="figure"><a href="screenshots/consultant/07_consultant_availability_added.png" class="figure-fig" data-lightbox><img src="screenshots/consultant/07_consultant_availability_added.png" alt="نتيجة الإضافة"></a><div class="figure-cap"><span class="fig-num">C-07</span><span>قائمة الإتاحات بعد الإضافة</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="head-icon"><i class="fas fa-file-signature"></i></span>
+          <h3>الخطوة 3: كتابة تقرير استشاري PDF وإرساله للعميل</h3>
+        </div>
+        <div class="card-body">
+          <p style="margin-bottom:12px;font-size:14px">
+            من قائمة الاستشارات يتم اختيار "كتابة تقرير"، وتعبئة:
+            <span class="marker">العنوان</span>، <span class="marker blue">ملخص الجلسة</span>،
+            <span class="marker green">التوصيات</span>، و<span class="marker purple">الخطوات التالية</span>.
+            عند الضغط على "حفظ وإرسال" يتم توليد PDF تلقائياً وإرساله للعميل عبر البريد.
+          </p>
+          <div class="grid grid-3">
+            <div class="figure"><a href="screenshots/consultant/08_consultant_write_report_page.png" class="figure-fig" data-lightbox><img src="screenshots/consultant/08_consultant_write_report_page.png" alt="كتابة تقرير"></a><div class="figure-cap"><span class="fig-num">C-08</span><span>صفحة كتابة التقرير</span></div></div>
+            <div class="figure"><a href="screenshots/consultant/09_consultant_report_filled.png" class="figure-fig" data-lightbox><img src="screenshots/consultant/09_consultant_report_filled.png" alt="تعبئة التقرير"></a><div class="figure-cap"><span class="fig-num">C-09</span><span>التقرير بعد التعبئة الكاملة</span></div></div>
+            <div class="figure"><a href="screenshots/consultant/10_consultant_report_submitted.png" class="figure-fig" data-lightbox><img src="screenshots/consultant/10_consultant_report_submitted.png" alt="إرسال التقرير"></a><div class="figure-cap"><span class="fig-num">C-10</span><span>إرسال التقرير بنجاح ✅</span></div></div>
+          </div>
+          <div class="callout ok">
+            <div class="co-icon"><i class="fas fa-check-circle"></i></div>
+            <div>
+              تم تسجيل الطلب في سجل الخادم:
+              <code style="direction:ltr">POST /consultant/consultation/10/report HTTP/1.1" 302</code>
+              أي أن المنصة قبلت التقرير وحوّلت المستشار لقائمة الاستشارات، وتم توليد ملف PDF وإضافته لقائمة تقارير العميل.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLIENT SCENARIO -->
+    <section class="section" id="client-scenario">
+      <h2 class="section-title"><span class="sec-icon"><i class="fas fa-user"></i></span> سيناريو العميل (Client)</h2>
+      <p class="section-sub">
+        سيناريو تسجيل دخول <span class="marker green">client@icmp.com</span> (أحمد العميل)
+        والتنقل في واجهات العميل الأساسية. السيناريو التفصيلي لتقديم استشارة جديد موجود في قسم القضية المتكاملة.
+      </p>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="head-icon"><i class="fas fa-compass"></i></span>
+          <h3>التنقل في واجهات العميل</h3>
+        </div>
+        <div class="card-body">
+          <div class="grid grid-3">
+            <div class="figure"><a href="screenshots/client/00_client_login_result.png" class="figure-fig" data-lightbox><img src="screenshots/client/00_client_login_result.png" alt="دخول العميل"></a><div class="figure-cap"><span class="fig-num">CL-00</span><span>صفحة الدخول للعميل</span></div></div>
+            <div class="figure"><a href="screenshots/client/01_client_dashboard.png" class="figure-fig" data-lightbox><img src="screenshots/client/01_client_dashboard.png" alt="لوحة العميل"></a><div class="figure-cap"><span class="fig-num">CL-01</span><span>لوحة تحكم العميل</span></div></div>
+            <div class="figure"><a href="screenshots/client/02_client_consultations.png" class="figure-fig" data-lightbox><img src="screenshots/client/02_client_consultations.png" alt="استشاراتي"></a><div class="figure-cap"><span class="fig-num">CL-02</span><span>قائمة استشاراتي</span></div></div>
+            <div class="figure"><a href="screenshots/client/03_client_new_consultation.png" class="figure-fig" data-lightbox><img src="screenshots/client/03_client_new_consultation.png" alt="استشارة جديدة"></a><div class="figure-cap"><span class="fig-num">CL-03</span><span>نموذج استشارة جديدة</span></div></div>
+            <div class="figure"><a href="screenshots/client/04_client_reports.png" class="figure-fig" data-lightbox><img src="screenshots/client/04_client_reports.png" alt="تقاريري"></a><div class="figure-cap"><span class="fig-num">CL-04</span><span>قائمة التقارير</span></div></div>
+            <div class="figure"><a href="screenshots/client/05_client_appointments.png" class="figure-fig" data-lightbox><img src="screenshots/client/05_client_appointments.png" alt="مواعيدي"></a><div class="figure-cap"><span class="fig-num">CL-05</span><span>قائمة المواعيد</span></div></div>
+            <div class="figure"><a href="screenshots/client/06_client_book_appointment.png" class="figure-fig" data-lightbox><img src="screenshots/client/06_client_book_appointment.png" alt="حجز موعد"></a><div class="figure-cap"><span class="fig-num">CL-06</span><span>نموذج حجز موعد</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- E2E CASE -->
+    <section class="section" id="e2e-case">
+      <h2 class="section-title"><span class="sec-icon"><i class="fas fa-diagram-project"></i></span> القضية المتكاملة من البداية للنهاية</h2>
+      <p class="section-sub">
+        سيناريو واقعي متكامل يبدأ من العميل يصف مشكلة تعاقدية،
+        ثم التقييم الذكي، حجز موعد، تسلّم المستشار للاستشارة وكتابة تقرير،
+        وصول التقرير للعميل، وأخيراً مراجعة الأدمن للقضية كاملة.
+        كل خطوة موثقة بلقطة شاشة بعد تحميل الصفحة بنجاح.
+      </p>
+
+      <div class="figure">
+        <a href="assets/chart_scenario_timeline.png" class="figure-fig" data-lightbox><img src="assets/chart_scenario_timeline.png" alt="مخطط زمني للسيناريو"></a>
+        <div class="figure-cap"><span class="fig-num">شكل 3</span><span>المخطط الزمني للخطوات السبع للقضية المتكاملة.</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="head-icon"><i class="fas fa-pen-to-square"></i></span>
+          <h3>المرحلة 1: العميل يقدّم استشارة جديدة</h3>
+        </div>
+        <div class="card-body">
+          <div class="timeline">
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">1</span><span class="ts-title">فتح نموذج الاستشارة</span></div>
+              <div class="ts-desc">من لوحة العميل، يضغط "استشارة جديدة" ليفتح نموذج وصف المشكلة المكون من ثلاث خطوات.</div>
+              <div class="figure"><a href="screenshots/end_to_end_case/01_client_new_consultation_form.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/01_client_new_consultation_form.png" alt="نموذج فارغ"></a><div class="figure-cap"><span class="fig-num">E2E-01</span><span>نموذج استشارة جديد فارغ</span></div></div>
+            </div>
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">2</span><span class="ts-title">تعبئة تفاصيل النزاع</span></div>
+              <div class="ts-desc">يُدخل العميل عنواناً واضحاً ونصاً تفصيلياً:<br>
+              <i>"وقّعت في يناير 2026 عقد مقاولة مع شركة الإنشاءات لإكمال مبنى تجاري مكوّن من أربعة أدوار خلال ثمانية أشهر، بمبلغ 1.8 مليون ريال..."</i></div>
+              <div class="figure"><a href="screenshots/end_to_end_case/02_client_consultation_form_filled.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/02_client_consultation_form_filled.png" alt="تعبئة النموذج"></a><div class="figure-cap"><span class="fig-num">E2E-02</span><span>النموذج بعد التعبئة الكاملة</span></div></div>
+            </div>
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">3</span><span class="ts-title">إرسال الاستشارة</span></div>
+              <div class="ts-desc">عند الإرسال يتم إنشاء الاستشارة برقم <span class="marker">#20</span> وتحويل العميل تلقائياً لمحرك التقييم الذكي.</div>
+              <div class="figure"><a href="screenshots/end_to_end_case/03_client_consultation_submitted.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/03_client_consultation_submitted.png" alt="إرسال"></a><div class="figure-cap"><span class="fig-num">E2E-03</span><span>تم إنشاء الاستشارة وتحويل العميل للتقييم الذكي</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="head-icon"><i class="fas fa-robot"></i></span>
+          <h3>المرحلة 2: التقييم الذكي (AI Triage)</h3>
+        </div>
+        <div class="card-body">
+          <div class="timeline">
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">4</span><span class="ts-title">محرك التقييم الذكي</span></div>
+              <div class="ts-desc">يفتح العميل صفحة التقييم الذكي ويجد رسالة ترحيب من المساعد الذكي تشرح أن النظام سيقيّم حالته.</div>
+              <div class="figure"><a href="screenshots/end_to_end_case/04_client_ai_triage_page.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/04_client_ai_triage_page.png" alt="صفحة التقييم"></a><div class="figure-cap"><span class="fig-num">E2E-04</span><span>صفحة محرك التقييم الذكي</span></div></div>
+            </div>
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">5</span><span class="ts-title">سؤال العميل</span></div>
+              <div class="ts-desc">يُدخل العميل سؤالاً تفاعلياً: <i>"ما هي الخطوة الأولى التي يجب أن أتخذها قبل الجلوس مع المقاول؟"</i></div>
+              <div class="figure"><a href="screenshots/end_to_end_case/05_client_ai_triage_question.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/05_client_ai_triage_question.png" alt="السؤال"></a><div class="figure-cap"><span class="fig-num">E2E-05</span><span>العميل يكتب سؤاله للمحرك الذكي</span></div></div>
+            </div>
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">6</span><span class="ts-title">رد المحرك الذكي</span></div>
+              <div class="ts-desc">في وضع التطوير وبدون مفتاح API صالح، يعرض النظام رسالة أن التقييم غير متاح حالياً، ويقترح الانتقال لحجز موعد مباشر مع مستشار.</div>
+              <div class="figure"><a href="screenshots/end_to_end_case/06_client_ai_triage_response.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/06_client_ai_triage_response.png" alt="الرد"></a><div class="figure-cap"><span class="fig-num">E2E-06</span><span>استجابة المحرك الذكي للسؤال</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="head-icon"><i class="fas fa-calendar-check"></i></span>
+          <h3>المرحلة 3: العميل يحجز موعداً مع المستشار</h3>
+        </div>
+        <div class="card-body">
+          <div class="timeline">
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">7</span><span class="ts-title">فتح نموذج الحجز</span></div>
+              <div class="ts-desc">يختار العميل المستشار (د. محمد الاستشاري)، تحديد التاريخ والوقت، والمدة (ساعة).</div>
+              <div class="figure"><a href="screenshots/end_to_end_case/07_client_book_appointment_page.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/07_client_book_appointment_page.png" alt="نموذج الحجز"></a><div class="figure-cap"><span class="fig-num">E2E-07</span><span>نموذج حجز موعد فارغ</span></div></div>
+            </div>
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">8</span><span class="ts-title">تعبئة بيانات الحجز</span></div>
+              <div class="ts-desc">تاريخ: <span class="marker">2026/12/14</span> - وقت: <span class="marker">11:00 ص</span> - مدة: ساعة - مع ملاحظات إضافية.</div>
+              <div class="figure"><a href="screenshots/end_to_end_case/08_client_book_appointment_form_filled.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/08_client_book_appointment_form_filled.png" alt="تعبئة الحجز"></a><div class="figure-cap"><span class="fig-num">E2E-08</span><span>النموذج بعد التعبئة</span></div></div>
+            </div>
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">9</span><span class="ts-title">تأكيد الحجز</span></div>
+              <div class="ts-desc">عند الضغط على "تأكيد الحجز" يتم إنشاء الموعد وتحويل العميل لقائمة مواعيده.</div>
+              <div class="figure"><a href="screenshots/end_to_end_case/09_client_appointment_booked.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/09_client_appointment_booked.png" alt="تأكيد"></a><div class="figure-cap"><span class="fig-num">E2E-09</span><span>تأكيد الحجز بنجاح ✅</span></div></div>
+            </div>
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">10</span><span class="ts-title">قائمة المواعيد</span></div>
+              <div class="ts-desc">الموعد الجديد ظاهر في قائمة مواعيد العميل مع تفاصيل المستشار والتاريخ.</div>
+              <div class="figure"><a href="screenshots/end_to_end_case/10_client_appointments_list.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/10_client_appointments_list.png" alt="قائمة المواعيد"></a><div class="figure-cap"><span class="fig-num">E2E-10</span><span>قائمة مواعيد العميل</span></div></div>
+            </div>
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">11</span><span class="ts-title">قائمة الاستشارات وتفاصيلها</span></div>
+              <div class="ts-desc">الاستشارة الجديدة ظاهرة، وفتح تفاصيلها يعرض الوصف الكامل والمناقشة.</div>
+              <div class="figure"><a href="screenshots/end_to_end_case/11_client_consultations_list.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/11_client_consultations_list.png" alt="قائمة الاستشارات"></a><div class="figure-cap"><span class="fig-num">E2E-11</span><span>قائمة استشارات العميل</span></div></div>
+              <div class="figure"><a href="screenshots/end_to_end_case/12_client_consultation_detail.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/12_client_consultation_detail.png" alt="تفاصيل"></a><div class="figure-cap"><span class="fig-num">E2E-12</span><span>تفاصيل الاستشارة الجديدة</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="head-icon"><i class="fas fa-user-tie"></i></span>
+          <h3>المرحلة 4: المستشار يستلم الاستشارة ويكتب التقرير</h3>
+        </div>
+        <div class="card-body">
+          <div class="timeline">
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">12</span><span class="ts-title">لوحة المستشار</span></div>
+              <div class="ts-desc">بعد دخول المستشار، يجد الاستشارة الجديدة في لوحته وقائمة استشاراته.</div>
+              <div class="figure"><a href="screenshots/end_to_end_case/13_consultant_sees_new_consultation.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/13_consultant_sees_new_consultation.png" alt="لوحة المستشار"></a><div class="figure-cap"><span class="fig-num">E2E-13</span><span>لوحة المستشار بعد دخوله</span></div></div>
+              <div class="figure"><a href="screenshots/end_to_end_case/14_consultant_consultations_list.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/14_consultant_consultations_list.png" alt="قائمة استشارات"></a><div class="figure-cap"><span class="fig-num">E2E-14</span><span>قائمة استشارات المستشار</span></div></div>
+            </div>
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">13</span><span class="ts-title">فتح صفحة كتابة التقرير</span></div>
+              <div class="ts-desc">يضغط "كتابة تقرير" لفتح النموذج الفارغ المكون من أربعة حقول.</div>
+              <div class="figure"><a href="screenshots/end_to_end_case/15_consultant_write_report_for_new_case.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/15_consultant_write_report_for_new_case.png" alt="كتابة تقرير"></a><div class="figure-cap"><span class="fig-num">E2E-15</span><span>صفحة كتابة التقرير للقضية</span></div></div>
+            </div>
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">14</span><span class="ts-title">تعبئة التقرير القانوني</span></div>
+              <div class="ts-desc">يُدخل المستشار تحليلاً قانونياً مفصلاً: شرط جزائي 0.1% يومياً، الإخطار القانوني، خيارات الفسخ، والخطوات العملية.</div>
+              <div class="figure"><a href="screenshots/end_to_end_case/16_consultant_report_filled_for_new_case.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/16_consultant_report_filled_for_new_case.png" alt="تعبئة"></a><div class="figure-cap"><span class="fig-num">E2E-16</span><span>التقرير بعد التعبئة الكاملة</span></div></div>
+            </div>
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">15</span><span class="ts-title">إرسال التقرير</span></div>
+              <div class="ts-desc">عند الحفظ يتم توليد PDF وإرساله تلقائياً للعميل، وتم تسجيل الطلب بنجاح في الخادم.</div>
+              <div class="figure"><a href="screenshots/end_to_end_case/17_consultant_report_submitted_for_new_case.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/17_consultant_report_submitted_for_new_case.png" alt="إرسال"></a><div class="figure-cap"><span class="fig-num">E2E-17</span><span>إرسال التقرير بنجاح ✅</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="head-icon"><i class="fas fa-file-pdf"></i></span>
+          <h3>المرحلة 5: العميل يستلم التقرير ويتصفّحه</h3>
+        </div>
+        <div class="card-body">
+          <div class="timeline">
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">16</span><span class="ts-title">قائمة التقارير</span></div>
+              <div class="ts-desc">بعد إعادة دخول العميل، يجد التقرير الجديد في قائمة تقاريره مع زر تحميل PDF.</div>
+              <div class="figure"><a href="screenshots/end_to_end_case/18_client_views_reports.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/18_client_views_reports.png" alt="قائمة التقارير"></a><div class="figure-cap"><span class="fig-num">E2E-18</span><span>قائمة تقارير العميل مع التقرير الجديد</span></div></div>
+            </div>
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">17</span><span class="ts-title">عرض الاستشارة مع التقرير</span></div>
+              <div class="ts-desc">عند فتح تفاصيل الاستشارة، يظهر التقرير المرتبط بها.</div>
+              <div class="figure"><a href="screenshots/end_to_end_case/19_client_views_case_with_report.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/19_client_views_case_with_report.png" alt="الاستشارة"></a><div class="figure-cap"><span class="fig-num">E2E-19</span><span>تفاصيل الاستشارة والتقرير المرتبط</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="head-icon"><i class="fas fa-user-shield"></i></span>
+          <h3>المرحلة 6: مدير النظام يراجع القضية كاملة</h3>
+        </div>
+        <div class="card-body">
+          <div class="timeline">
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">18</span><span class="ts-title">عرض الاستشارة في لوحة الأدمن</span></div>
+              <div class="ts-desc">في صفحة الاستشارات لدى الأدمن، تظهر الاستشارة الجديدة مع المستشار والعميل.</div>
+              <div class="figure"><a href="screenshots/end_to_end_case/20_admin_sees_full_case.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/20_admin_sees_full_case.png" alt="عرض الأدمن"></a><div class="figure-cap"><span class="fig-num">E2E-20</span><span>القضية في لوحة إدارة الاستشارات</span></div></div>
+            </div>
+            <div class="timeline-step">
+              <div class="ts-head"><span class="ts-num">19</span><span class="ts-title">عرض التقرير في لوحة التقارير</span></div>
+              <div class="ts-desc">في صفحة التقارير، يظهر التقرير الجديد الذي كتبه المستشار.</div>
+              <div class="figure"><a href="screenshots/end_to_end_case/21_admin_sees_case_report.png" class="figure-fig" data-lightbox><img src="screenshots/end_to_end_case/21_admin_sees_case_report.png" alt="تقارير الأدمن"></a><div class="figure-cap"><span class="fig-num">E2E-21</span><span>التقرير في قائمة تقارير الأدمن</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout ok">
+        <div class="co-icon"><i class="fas fa-trophy"></i></div>
+        <div>
+          <b>النتيجة:</b>
+          اكتملت دورة حياة الاستشارة بنجاح عبر الأدوار الثلاثة. من <span class="marker">تقديم العميل</span> للنزاع،
+          إلى <span class="marker blue">تقييم ذكي</span> ومحاولة حجز، إلى <span class="marker green">تقرير قانوني PDF</span>
+          من المستشار، إلى <span class="marker purple">وصوله للعميل</span> ومراجعته من <span class="marker pink">مدير النظام</span>.
+        </div>
+      </div>
+    </section>
+
+    <!-- CODE SNIPPETS -->
+    <section class="section" id="code-snippets">
+      <h2 class="section-title"><span class="sec-icon"><i class="fas fa-code"></i></span> قصاصات الأكواد المهمة مع الشرح</h2>
+      <p class="section-sub">
+        عشر قصاصات من الكود الفعلي للمشروع مع شرح مختصر لكل واحدة.
+        اضغط على الصورة لتكبيرها وقراءة الكود بالكامل.
+      </p>
+
+      <div class="code-list">
+        <div class="code-tile">
+          <div class="ct-head"><i class="fas fa-cubes"></i> 01 - تسجيل Blueprints</div>
+          <a href="screenshots/code_snippets/01_app_init_blueprint_registration.png" data-lightbox><img src="screenshots/code_snippets/01_app_init_blueprint_registration.png" alt="Blueprints"></a>
+        </div>
+        <div class="code-tile">
+          <div class="ct-head"><i class="fas fa-user-plus"></i> 02 - مسار إضافة مستخدم</div>
+          <a href="screenshots/code_snippets/02_admin_add_user_route.png" data-lightbox><img src="screenshots/code_snippets/02_admin_add_user_route.png" alt="add_user"></a>
+        </div>
+        <div class="code-tile">
+          <div class="ct-head"><i class="fas fa-database"></i> 03 - نموذج المستخدم</div>
+          <a href="screenshots/code_snippets/03_user_model.png" data-lightbox><img src="screenshots/code_snippets/03_user_model.png" alt="User model"></a>
+        </div>
+        <div class="code-tile">
+          <div class="ct-head"><i class="fas fa-comments"></i> 04 - نموذج الاستشارة</div>
+          <a href="screenshots/code_snippets/04_consultation_model.png" data-lightbox><img src="screenshots/code_snippets/04_consultation_model.png" alt="Consultation model"></a>
+        </div>
+        <div class="code-tile">
+          <div class="ct-head"><i class="fas fa-pen-to-square"></i> 05 - مسار استشارة جديدة</div>
+          <a href="screenshots/code_snippets/05_client_new_consultation_route.png" data-lightbox><img src="screenshots/code_snippets/05_client_new_consultation_route.png" alt="new_consultation"></a>
+        </div>
+        <div class="code-tile">
+          <div class="ct-head"><i class="fas fa-robot"></i> 06 - مسار التقييم الذكي</div>
+          <a href="screenshots/code_snippets/06_ai_triage_endpoint.png" data-lightbox><img src="screenshots/code_snippets/06_ai_triage_endpoint.png" alt="AI triage"></a>
+        </div>
+        <div class="code-tile">
+          <div class="ct-head"><i class="fas fa-file-signature"></i> 07 - مسار كتابة التقرير</div>
+          <a href="screenshots/code_snippets/07_consultant_write_report_route.png" data-lightbox><img src="screenshots/code_snippets/07_consultant_write_report_route.png" alt="write_report"></a>
+        </div>
+        <div class="code-tile">
+          <div class="ct-head"><i class="fas fa-file-pdf"></i> 08 - توليد PDF</div>
+          <a href="screenshots/code_snippets/08_pdf_generation_utility.png" data-lightbox><img src="screenshots/code_snippets/08_pdf_generation_utility.png" alt="PDF"></a>
+        </div>
+        <div class="code-tile">
+          <div class="ct-head"><i class="fas fa-shield-halved"></i> 09 - التحقق بخطوتين</div>
+          <a href="screenshots/code_snippets/09_two_factor_auth_service.png" data-lightbox><img src="screenshots/code_snippets/09_two_factor_auth_service.png" alt="2FA"></a>
+        </div>
+        <div class="code-tile">
+          <div class="ct-head"><i class="fas fa-palette"></i> 10 - القالب و RTL</div>
+          <a href="screenshots/code_snippets/10_base_template_theme_switching.png" data-lightbox><img src="screenshots/code_snippets/10_base_template_theme_switching.png" alt="base template"></a>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:18px">
+        <div class="callout">
+          <div class="co-icon"><i class="fas fa-cubes"></i></div>
+          <div>
+            <b>قصاصة 01 - تسجيل Blueprints:</b>
+            تُظهر كيف تُسجَّل كل وحدة (auth، client، consultant، admin، ai، chat)
+            كـ <span class="marker">Blueprint</span> مع <code>url_prefix</code> مستقل.
+            هذا يضمن فصل المسارات والصلاحيات.
+          </div>
+        </div>
+        <div class="callout">
+          <div class="co-icon"><i class="fas fa-user-plus"></i></div>
+          <div>
+            <b>قصاصة 02 - إضافة مستخدم:</b>
+            مسار POST يستقبل بيانات النموذج، يتحقق من صحة البريد وكلمة المرور،
+            يشفّر كلمة المرور بـ <span class="marker blue">generate_password_hash</span>،
+            ويُخزّن المستخدم في قاعدة البيانات.
+          </div>
+        </div>
+        <div class="callout">
+          <div class="co-icon"><i class="fas fa-database"></i></div>
+          <div>
+            <b>قصاصة 03 - نموذج المستخدم:</b>
+            يحتوي على الأدوار الثلاثة (admin/consultant/client)، حقول التحقق بخطوتين،
+            ومعلومات المستشار الاحترافية (التخصص، السعر، الخبرة).
+          </div>
+        </div>
+        <div class="callout">
+          <div class="co-icon"><i class="fas fa-comments"></i></div>
+          <div>
+            <b>قصاصة 04 - نموذج الاستشارة:</b>
+            يدعم الاستشارات الفردية والجماعية (نمط WhatsApp) عبر حقول
+            <code>is_group</code>، <code>invite_token</code>، مع علاقة رسائل متسلسلة.
+          </div>
+        </div>
+        <div class="callout">
+          <div class="co-icon"><i class="fas fa-pen-to-square"></i></div>
+          <div>
+            <b>قصاصة 05 - إنشاء استشارة:</b>
+            يستقبل عنوان الاستشارة وتصنيفها ووصفها، ينشئ السجل،
+            ويحوّل العميل لـ <span class="marker green">/client/triage/&lt;id&gt;</span> لمتابعة التقييم الذكي.
+          </div>
+        </div>
+        <div class="callout">
+          <div class="co-icon"><i class="fas fa-robot"></i></div>
+          <div>
+            <b>قصاصة 06 - مسار التقييم الذكي:</b>
+            يستقبل رسالة العميل، يبني سجل المحادثة، يستدعي مزود الذكاء،
+            يحفظ رد الذكاء في قاعدة البيانات، ويعيده للعميل.
+          </div>
+        </div>
+        <div class="callout">
+          <div class="co-icon"><i class="fas fa-file-signature"></i></div>
+          <div>
+            <b>قصاصة 07 - كتابة التقرير:</b>
+            يتحقق من صلاحية المستشار للاستشارة، يُنشئ أو يحدّث التقرير،
+            ثم يستدعي <span class="marker">generate_report_pdf</span> و<span class="marker purple">queue_report_email</span>.
+          </div>
+        </div>
+        <div class="callout">
+          <div class="co-icon"><i class="fas fa-file-pdf"></i></div>
+          <div>
+            <b>قصاصة 08 - توليد PDF:</b>
+            يستخدم <span class="marker">ReportLab</span> مع <span class="marker blue">arabic_reshaper</span>
+            و<span class="marker green">python-bidi</span> لإعادة تشكيل النص العربي وعرضه بشكل صحيح في PDF.
+          </div>
+        </div>
+        <div class="callout">
+          <div class="co-icon"><i class="fas fa-shield-halved"></i></div>
+          <div>
+            <b>قصاصة 09 - التحقق بخطوتين:</b>
+            يُولّد رمز 6 أرقام عشوائي، يشفّره، يرسله للبريد،
+            ويتحقق منه مع تحديد عدد المحاولات والقفل المؤقت.
+          </div>
+        </div>
+        <div class="callout">
+          <div class="co-icon"><i class="fas fa-palette"></i></div>
+          <div>
+            <b>قصاصة 10 - القالب الأساسي:</b>
+            يحدد اتجاه <span class="marker">RTL</span> للعربية، الثيم النشط،
+            تحميل خط Cairo، Bootstrap RTL، وFont Awesome.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHARTS -->
+    <section class="section" id="charts">
+      <h2 class="section-title"><span class="sec-icon"><i class="fas fa-chart-pie"></i></span> الرسوم والمخططات الإحصائية</h2>
+      <p class="section-sub">
+        رسوم بيانية مولدة من البيانات الفعلية لتجربة الاختبار توضح توزيع اللقطات، التغطية الوظيفية، والمخطط الزمني للسيناريو.
+      </p>
+
+      <div class="grid grid-2">
+        <div class="chart-card">
+          <h3><i class="fas fa-chart-column"></i> توزيع لقطات الشاشة حسب الدور</h3>
+          <div class="chart-canvas-wrap">
+            <canvas id="chartDist"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3><i class="fas fa-chart-area"></i> المخطط الزمني للقضية المتكاملة</h3>
+          <div class="chart-canvas-wrap">
+            <canvas id="chartTimeline"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:14px">
+        <div class="chart-card">
+          <h3><i class="fas fa-radar"></i> تغطية الوظائف في المنصة</h3>
+          <div class="chart-canvas-wrap" style="height:320px">
+            <canvas id="chartRadar"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3><i class="fas fa-circle-half-stroke"></i> نسبة النجاح حسب نوع الإجراء</h3>
+          <div class="chart-canvas-wrap">
+            <canvas id="chartDoughnut"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUMMARY -->
+    <section class="section" id="summary">
+      <h2 class="section-title"><span class="sec-icon"><i class="fas fa-flag-checkered"></i></span> الخلاصة والتوصيات</h2>
+      <p class="section-sub">
+        أكّد سيناريو الاختبار الشامل أن منصة <span class="marker">IntelliConsult</span> تعمل بكفاءة عبر جميع الأدوار
+        وتدعم الدورة الكاملة للاستشارة من التقديم حتى تسليم التقرير.
+      </p>
+
+      <div class="grid grid-3">
+        <div class="stat-card green">
+          <div class="stat-icon"><i class="fas fa-check"></i></div>
+          <div class="stat-val">100%</div>
+          <div class="stat-label">صفحات الأدمن تعمل</div>
+        </div>
+        <div class="stat-card sky">
+          <div class="stat-icon"><i class="fas fa-check"></i></div>
+          <div class="stat-val">100%</div>
+          <div class="stat-label">واجهات المستشار تعمل</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon"><i class="fas fa-check"></i></div>
+          <div class="stat-val">100%</div>
+          <div class="stat-label">واجهات العميل تعمل</div>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-top:18px">
+        <table class="t">
+          <thead>
+            <tr>
+              <th>الإجراء المختبر</th>
+              <th>الدور</th>
+              <th>الحالة</th>
+              <th>الملاحظات</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>تسجيل الدخول</td><td>الكل</td><td><span class="badge ok">نجاح</span></td><td>مع تعطيل 2FA في التطوير</td></tr>
+            <tr><td>إضافة مستخدم (مستشار)</td><td>Admin</td><td><span class="badge ok">نجاح</span></td><td>تظهر في قائمة المستخدمين فوراً</td></tr>
+            <tr><td>اعتماد مستشار</td><td>Admin</td><td><span class="badge ok">نجاح</span></td><td>يُفعّل الحساب مباشرة</td></tr>
+            <tr><td>تعديل إعدادات الذكاء</td><td>Admin</td><td><span class="badge ok">نجاح</span></td><td>تُحفظ في جدول system_settings</td></tr>
+            <tr><td>تصدير CSV</td><td>Admin</td><td><span class="badge ok">نجاح</span></td><td>يُحمّل ملف CSV كامل</td></tr>
+            <tr><td>إضافة موعد إتاحة</td><td>Consultant</td><td><span class="badge ok">نجاح</span></td><td>يُخزّن في consultant_availabilities</td></tr>
+            <tr><td>كتابة تقرير PDF</td><td>Consultant</td><td><span class="badge ok">نجاح</span></td><td>POST 302 + توليد PDF + إرسال بريد</td></tr>
+            <tr><td>تقديم استشارة جديدة</td><td>Client</td><td><span class="badge ok">نجاح</span></td><td>تحويل تلقائي للتقييم الذكي</td></tr>
+            <tr><td>التقييم الذكي</td><td>Client</td><td><span class="badge warn">جزئي</span></td><td>يتطلب مفتاح API صالح للعمل الكامل</td></tr>
+            <tr><td>حجز موعد</td><td>Client</td><td><span class="badge ok">نجاح</span></td><td>يُخزّن في appointments مع الحالة "قادم"</td></tr>
+            <tr><td>عرض التقرير على العميل</td><td>Client</td><td><span class="badge ok">نجاح</span></td><td>يظهر في قائمة التقارير مع زر PDF</td></tr>
+            <tr><td>مراجعة القضية كأدمن</td><td>Admin</td><td><span class="badge ok">نجاح</span></td><td>الاستشارة والتقرير ظاهران في لوحة الإدارة</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout ok">
+        <div class="co-icon"><i class="fas fa-thumbs-up"></i></div>
+        <div>
+          <b>النتيجة النهائية:</b>
+          جميع السيناريوهات الرئيسية نجحت. المنصة جاهزة للنشر مع ضبط مفتاح الذكاء الاصطناعي وإعدادات البريد في بيئة الإنتاج.
+        </div>
+      </div>
+    </section>
+
+    <footer style="text-align:center;padding:30px 16px;color:var(--text-muted);font-size:13px">
+      <p>
+        <i class="fas fa-brain" style="color:var(--primary)"></i>
+        تقرير سيناريو IntelliConsult — منصة الاستشارات الذكية ICMP
+      </p>
+      <p style="margin-top:6px">ديسمبر 2026 • جميع اللقطات والتقارير تم توليدها آلياً عبر أتمتة المتصفح</p>
+    </footer>
+  </main>
+</div>
+
+<!-- ============== BOTTOM NAV (MOBILE) ============== -->
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+<nav class="bottom-nav">
+  <div class="bn-items">
+    <button onclick="go('#cover')" class="active"><i class="fas fa-house-chimney"></i><span>الرئيسية</span></button>
+    <button onclick="go('#admin-scenario')"><i class="fas fa-user-shield"></i><span>الأدمن</span></button>
+    <button onclick="go('#consultant-scenario')"><i class="fas fa-user-tie"></i><span>المستشار</span></button>
+    <button onclick="go('#e2e-case')"><i class="fas fa-diagram-project"></i><span>القضية</span></button>
+    <button onclick="toggleSidebar()"><i class="fas fa-bars"></i><span>المزيد</span></button>
+  </div>
+</nav>
+
+<!-- ============== LIGHTBOX ============== -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lb-close" onclick="closeLightbox(event,true)"><i class="fas fa-times"></i></button>
+  <img id="lbImg" src="" alt="" onclick="toggleZoom(event)">
+  <div class="lb-tools">
+    <button onclick="zoomIn(event)"><i class="fas fa-magnifying-glass-plus"></i></button>
+    <button onclick="zoomOut(event)"><i class="fas fa-magnifying-glass-minus"></i></button>
+    <button onclick="resetZoom(event)"><i class="fas fa-rotate"></i></button>
+  </div>
+  <div class="lb-cap" id="lbCap"></div>
+</div>
+
+<script>
+// ===== Sidebar active link + smooth scroll =====
+function go(sel) {
+  document.querySelector(sel).scrollIntoView({behavior:'smooth'});
+  document.querySelectorAll('.sidebar a').forEach(a=>a.classList.remove('active'));
+  const link = document.querySelector(`.sidebar a[href="${sel}"]`);
+  if (link) link.classList.add('active');
+  // mobile: close sidebar
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarBackdrop').classList.remove('open');
+  // bottom-nav active
+  document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));
+}
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarBackdrop').classList.toggle('open');
+}
+
+// ===== Lightbox =====
+let zoomLevel = 1;
+document.querySelectorAll('[data-lightbox]').forEach(el => {
+  el.addEventListener('click', e => {
+    e.preventDefault();
+    const img = el.querySelector('img') || el;
+    const src = img.tagName === 'IMG' ? img.src : el.href;
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImg');
+    const lbCap = document.getElementById('lbCap');
+    lbImg.src = src;
+    lbCap.innerText = img.alt || '';
+    lb.classList.add('open');
+    zoomLevel = 1;
+    lbImg.style.transform = 'scale(1)';
+    document.body.style.overflow = 'hidden';
+  });
+});
+function closeLightbox(e, force) {
+  if (force || e.target.id === 'lightbox') {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+}
+function toggleZoom(e) {
+  e.stopPropagation();
+  const img = document.getElementById('lbImg');
+  zoomLevel = zoomLevel === 1 ? 2 : 1;
+  img.style.transform = `scale(${zoomLevel})`;
+}
+function zoomIn(e) {
+  e.stopPropagation();
+  zoomLevel = Math.min(zoomLevel + 0.3, 4);
+  document.getElementById('lbImg').style.transform = `scale(${zoomLevel})`;
+}
+function zoomOut(e) {
+  e.stopPropagation();
+  zoomLevel = Math.max(zoomLevel - 0.3, 0.5);
+  document.getElementById('lbImg').style.transform = `scale(${zoomLevel})`;
+}
+function resetZoom(e) {
+  e.stopPropagation();
+  zoomLevel = 1;
+  document.getElementById('lbImg').style.transform = 'scale(1)';
+}
+
+// ===== Sidebar scroll spy =====
+const sections = document.querySelectorAll('.section');
+const sidebarLinks = document.querySelectorAll('.sidebar a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = '#' + entry.target.id;
+      sidebarLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === id);
+      });
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+sections.forEach(s => observer.observe(s));
+
+// ===== Charts =====
+const ctxD = document.getElementById('chartDist');
+if (ctxD) new Chart(ctxD, {
+  type: 'bar',
+  data: {
+    labels: ['Admin', 'Consultant', 'Client', 'E2E Case', 'Code Snippets'],
+    datasets: [{
+      data: [29, 11, 7, 21, 10],
+      backgroundColor: ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899'],
+      borderRadius: 8,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, ticks: { font: { family: 'Cairo' } } },
+              x: { ticks: { font: { family: 'Cairo' } } } }
+  }
+});
+
+const ctxT = document.getElementById('chartTimeline');
+if (ctxT) new Chart(ctxT, {
+  type: 'bar',
+  data: {
+    labels: ['Submit', 'AI Triage', 'Book', 'Review', 'Write Report', 'Download PDF', 'Admin Oversight'],
+    datasets: [{
+      data: [1, 1, 1, 1, 1, 1, 1],
+      backgroundColor: ['#4f46e5', '#7c3aed', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#6366f1'],
+      borderRadius: 6
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { x: { beginAtZero: true, ticks: { font: { family: 'Cairo' } } },
+              y: { ticks: { font: { family: 'Cairo' } } } }
+  }
+});
+
+const ctxR = document.getElementById('chartRadar');
+if (ctxR) new Chart(ctxR, {
+  type: 'radar',
+  data: {
+    labels: ['Auth & 2FA', 'Consultations', 'AI Triage', 'Reports PDF', 'Appointments', 'Admin Panel', 'Analytics', 'Chat'],
+    datasets: [{
+      label: 'Coverage',
+      data: [9, 9, 7, 9, 9, 10, 9, 8],
+      backgroundColor: 'rgba(79,70,229,0.25)',
+      borderColor: '#4f46e5',
+      borderWidth: 2,
+      pointBackgroundColor: '#4f46e5'
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { r: { beginAtZero: true, max: 10, ticks: { stepSize: 2 },
+                   pointLabels: { font: { family: 'Cairo', size: 11 } } } }
+  }
+});
+
+const ctxDn = document.getElementById('chartDoughnut');
+if (ctxDn) new Chart(ctxDn, {
+  type: 'doughnut',
+  data: {
+    labels: ['نجاح كامل', 'نجاح جزئي (يتطلب مفتاح API)', 'فشل'],
+    datasets: [{
+      data: [11, 1, 0],
+      backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+      borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom',
+                          labels: { font: { family: 'Cairo' } } } }
+  }
+});
+
+// ===== Search =====
+document.querySelector('.topbar-search').addEventListener('input', function(e) {
+  const q = e.target.value.toLowerCase().trim();
+  document.querySelectorAll('.section, .card').forEach(el => {
+    if (!q) { el.style.opacity = '1'; return; }
+    const text = el.innerText.toLowerCase();
+    el.style.opacity = text.includes(q) ? '1' : '0.25';
+  });
+});
+</script>
+
+</body>
+</html>

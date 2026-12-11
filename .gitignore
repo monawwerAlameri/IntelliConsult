@@ -32,4 +32,4 @@ Thumbs.db
 
 # User uploaded files
 instance/chat_uploads/*
-app/static/uploads/avatars/*
+app/static/uploads/avatars/*instance/outbox/
