@@ -1,0 +1,35 @@
+{% extends 'client/base_client.html' %}
+{% block title %}تقاريري — ICMP{% endblock %}
+{% block page_title %}تقاريري{% endblock %}
+{% block content %}
+<div class="page-header mb-4">
+  <div class="d-flex align-items-center gap-3">
+    <div class="page-icon bg-primary-soft"><i class="fas fa-file-pdf text-primary fa-lg"></i></div>
+    <div><h2 class="mb-0 fw-bold">تقاريري</h2><p class="text-muted mb-0">تقارير الاستشارات المعتمدة</p></div>
+  </div>
+</div>
+<div class="card icmp-card"><div class="card-body p-0">
+  {% if reports %}
+  <div class="table-responsive">
+    <table class="table table-hover table-responsive-cards mb-0 align-middle">
+      <thead class="table-light"><tr><th>العنوان</th><th>المستشار</th><th>التاريخ</th><th></th></tr></thead>
+      <tbody>
+        {% for r in reports %}
+        <tr>
+          <td data-label="العنوان" class="fw-semibold">{{ r.title }}</td>
+          <td data-label="المستشار">{{ r.consultant.name }}</td>
+          <td data-label="التاريخ" class="text-muted small">{{ r.created_at.strftime('%Y/%m/%d') }}</td>
+          <td data-label="إجراء" class="text-nowrap">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('client.consultation_detail', consultation_id=r.consultation_id) }}"><i class="fas fa-eye me-1"></i>عرض</a>
+            <a class="btn btn-sm btn-icmp" href="{{ url_for('client.download_report', report_id=r.id) }}"><i class="fas fa-download me-1"></i>PDF</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="fas fa-file-alt fa-3x"></i><h5>لا توجد تقارير بعد</h5></div>
+  {% endif %}
+</div></div>
+{% endblock %}

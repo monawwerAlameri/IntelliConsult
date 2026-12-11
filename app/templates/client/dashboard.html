@@ -1,0 +1,118 @@
+{% extends 'client/base_client.html' %}
+{% block title %}{{ 'لوحة العميل' if rtl else 'Client Dashboard' }} — ICMP{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>{{ 'مرحباً،' if rtl else 'Welcome,' }} {{ current_user.name }} <span style="font-size:1.4rem">👋</span></h1>
+    <div class="subtitle">{{ 'إليك نظرة عامة على استشاراتك ومواعيدك' if rtl else 'Overview of your consultations and appointments' }}</div>
+  </div>
+  <a href="{{ url_for('client.new_consultation') }}" class="btn btn-icmp">
+    <i class="fas fa-plus me-2"></i>{{ 'استشارة جديدة' if rtl else 'New Consultation' }}
+  </a>
+</div>
+
+<!-- Stat Cards -->
+<div class="stat-grid">
+  {% set stat_items = [
+    (('إجمالي الاستشارات' if rtl else 'Total'), stats.total, 'fa-comments', ''),
+    (('نشطة' if rtl else 'Active'), stats.active, 'fa-hourglass-half', 'warn'),
+    (('مكتملة' if rtl else 'Completed'), stats.completed, 'fa-check-circle', 'success'),
+    (('حُلّت بالذكاء' if rtl else 'AI Resolved'), stats.ai_resolved, 'fa-robot', 'info'),
+  ] %}
+  {% for label, val, icon, color in stat_items %}
+  <div class="stat-card">
+    <div class="stat-top">
+      <div class="stat-icon {{ color }}"><i class="fas {{ icon }}"></i></div>
+    </div>
+    <div class="stat-label">{{ label }}</div>
+    <div class="stat-value">{{ val }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="fas fa-history me-2 text-icmp"></i>{{ 'أحدث الاستشارات' if rtl else 'Recent Consultations' }}</h5>
+        <a href="{{ url_for('client.consultations') }}" class="btn btn-soft btn-sm">{{ 'عرض الكل' if rtl else 'View All' }}</a>
+      </div>
+      <div class="card-body p-0">
+        {% if consultations %}
+        <div class="table-responsive">
+          <table class="table table-responsive-cards mb-0 align-middle">
+            <thead>
+              <tr><th>{{ 'العنوان' if rtl else 'Title' }}</th><th>{{ 'التصنيف' if rtl else 'Category' }}</th><th>{{ 'الحالة' if rtl else 'Status' }}</th><th>{{ 'التاريخ' if rtl else 'Date' }}</th><th></th></tr>
+            </thead>
+            <tbody>
+              {% for c in consultations %}
+              <tr>
+                <td data-label="{{ 'العنوان' if rtl else 'Title' }}" class="fw-semibold">{{ c.title[:40] }}{% if c.title|length > 40 %}...{% endif %}</td>
+                <td data-label="{{ 'التصنيف' if rtl else 'Category' }}"><span class="badge bg-primary-soft">{{ c.category_label }}</span></td>
+                <td data-label="{{ 'الحالة' if rtl else 'Status' }}"><span class="badge bg-{{ 'success-soft' if c.status == 'completed' else ('warning-soft' if c.status in ('pending_triage','active') else 'info-soft') }}">{{ c.status_label }}</span></td>
+                <td data-label="{{ 'التاريخ' if rtl else 'Date' }}" class="text-muted small">{{ c.created_at.strftime('%Y/%m/%d') }}</td>
+                <td data-label="{{ 'إجراء' if rtl else 'Action' }}">
+                  <a href="{{ url_for('client.consultation_detail', consultation_id=c.id) }}" class="btn btn-soft btn-sm"><i class="fas fa-eye"></i></a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+          <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width:80px;height:80px;background:var(--primary-soft);font-size:2rem;color:var(--primary)">
+            <i class="fas fa-comments"></i>
+          </div>
+          <h5 class="text-muted mb-3">{{ 'لا توجد استشارات بعد' if rtl else 'No consultations yet' }}</h5>
+          <a href="{{ url_for('client.new_consultation') }}" class="btn btn-icmp"><i class="fas fa-plus me-1"></i>{{ 'ابدأ استشارتك الأولى' if rtl else 'Start your first' }}</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-calendar-alt me-2 text-icmp"></i>{{ 'المواعيد القادمة' if rtl else 'Upcoming' }}</h5>
+      </div>
+      <div class="card-body">
+        {% if appointments %}
+          {% for appt in appointments %}
+          <div class="d-flex align-items-center gap-3 py-2 {{ 'border-bottom' if not loop.last else '' }}">
+            <div class="text-center rounded-3 p-2" style="background:var(--gradient-soft);min-width:54px">
+              <div class="fw-bold text-icmp">{{ appt.scheduled_at.strftime('%d') }}</div>
+              <div class="text-muted" style="font-size:.7rem">{{ appt.scheduled_at.strftime('%b') }}</div>
+            </div>
+            <div class="flex-grow-1">
+              <div class="fw-semibold small">{{ appt.consultant.name }}</div>
+              <div class="text-muted" style="font-size:.75rem">
+                <i class="far fa-clock me-1"></i>{{ appt.scheduled_at.strftime('%H:%M') }} • {{ appt.duration_minutes }} {{ 'د' if rtl else 'min' }}
+              </div>
+            </div>
+            <span class="badge bg-info-soft">{{ appt.status_label }}</span>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center py-3 text-muted small">
+            <i class="far fa-calendar fa-2x mb-2 opacity-50"></i><br>
+            {{ 'لا مواعيد قادمة' if rtl else 'No upcoming' }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h5 class="mb-0"><i class="fas fa-bolt me-2 text-icmp"></i>{{ 'إجراءات سريعة' if rtl else 'Quick Actions' }}</h5></div>
+      <div class="card-body d-flex flex-column gap-2">
+        <a href="{{ url_for('client.new_consultation') }}" class="btn btn-icmp btn-sm"><i class="fas fa-plus me-2"></i>{{ 'استشارة جديدة' if rtl else 'New Case' }}</a>
+        <a href="{{ url_for('client.book_appointment') }}" class="btn btn-soft btn-sm"><i class="fas fa-calendar-plus me-2"></i>{{ 'حجز موعد' if rtl else 'Book Appointment' }}</a>
+        <a href="{{ url_for('client.consultations') }}" class="btn btn-soft btn-sm"><i class="fas fa-list me-2"></i>{{ 'استشاراتي' if rtl else 'My Cases' }}</a>
+        <a href="{{ url_for('client.profile') }}" class="btn btn-soft btn-sm"><i class="fas fa-user-edit me-2"></i>{{ 'ملفي الشخصي' if rtl else 'My Profile' }}</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

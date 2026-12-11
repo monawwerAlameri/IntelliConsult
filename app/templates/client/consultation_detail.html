@@ -1,0 +1,94 @@
+{% extends 'client/base_client.html' %}
+{% block title %}تفاصيل الاستشارة — ICMP{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card icmp-card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold">{{ consultation.title }}</h5>
+        <span class="badge status-badge status-{{ consultation.status }}">{{ consultation.status_label }}</span>
+      </div>
+      <div class="card-body">
+        {% if consultation.description %}
+        <div class="mb-3 p-3 bg-light rounded-3">
+          <div class="fw-semibold mb-1 small text-muted">وصف المشكلة</div>
+          <p class="mb-0">{{ consultation.description }}</p>
+        </div>
+        {% endif %}
+        {% if consultation.ai_summary %}
+        <div class="mb-3 p-3 rounded-3" style="background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border:1px solid #4caf50">
+          <div class="fw-semibold mb-1 small text-success"><i class="fas fa-robot me-1"></i>ملخص الذكاء الاصطناعي</div>
+          <p class="mb-0">{{ consultation.ai_summary }}</p>
+        </div>
+        {% endif %}
+        <div class="messages-area">
+          {% for msg in messages %}
+          <div class="consultation-msg {{ 'msg-ai' if msg.is_ai else ('msg-client' if msg.sender_type == 'client' else 'msg-consultant') }}">
+            <div class="msg-sender small text-muted mb-1">
+              {% if msg.is_ai %}<i class="fas fa-robot me-1"></i>الذكاء الاصطناعي
+              {% elif msg.sender_type == 'client' %}<i class="fas fa-user me-1"></i>أنت
+              {% else %}<i class="fas fa-user-tie me-1"></i>المستشار
+              {% endif %}
+              <span class="ms-2">{{ msg.created_at.strftime('%H:%M') }}</span>
+            </div>
+            <div class="msg-content">{{ msg.content }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% set report = consultation.report %}
+        {% if report %}
+        <section class="report-box mt-3">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div class="fw-bold"><i class="fas fa-file-pdf text-danger me-1"></i>التقرير النهائي المعتمد</div>
+            <a href="{{ url_for('client.download_report', report_id=report.id) }}" class="btn btn-sm btn-icmp">
+              <i class="fas fa-download me-1"></i>تنزيل التقرير (PDF)
+            </a>
+          </div>
+          <h5 class="fw-bold" dir="auto">{{ report.title }}</h5>
+          {% for heading, body in [('ملخص الجلسة', report.summary), ('التوصيات', report.recommendations), ('الخطوات التالية', report.next_steps)] if body %}
+          <h6 class="text-icmp fw-bold mt-3">{{ heading }}</h6>
+          <div class="report-text" dir="auto">{{ body }}</div>
+          {% endfor %}
+        </section>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card icmp-card mb-3">
+      <div class="card-header"><h6 class="mb-0">معلومات الاستشارة</h6></div>
+      <div class="card-body">
+        <dl class="row small mb-0">
+          <dt class="col-5">الرقم:</dt><dd class="col-7">#{{ consultation.id }}</dd>
+          <dt class="col-5">التصنيف:</dt><dd class="col-7">{{ consultation.category_label }}</dd>
+          <dt class="col-5">التاريخ:</dt><dd class="col-7">{{ consultation.created_at.strftime('%Y/%m/%d') }}</dd>
+          {% if consultation.consultant %}
+          <dt class="col-5">المستشار:</dt><dd class="col-7">{{ consultation.consultant.name }}</dd>
+          {% endif %}
+          {% if consultation.appointment %}
+          <dt class="col-5">الموعد:</dt><dd class="col-7">{{ consultation.appointment.scheduled_at.strftime('%Y/%m/%d %H:%M') }}</dd>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+    <div class="card icmp-card">
+      <div class="card-header"><h6 class="mb-0">الإجراءات</h6></div>
+      <div class="card-body d-flex flex-column gap-2">
+        <a href="{{ url_for('client.consultations') }}" class="btn btn-outline-secondary btn-sm">
+          <i class="fas fa-arrow-right me-1"></i>رجوع للقائمة
+        </a>
+        {% if consultation.status == 'pending_triage' %}
+        <a href="{{ url_for('client.triage', consultation_id=consultation.id) }}" class="btn btn-icmp btn-sm">
+          <i class="fas fa-robot me-1"></i>متابعة التقييم
+        </a>
+        {% endif %}
+        {% if consultation.status in ['ai_resolved', 'scheduled', 'urgent', 'pending_triage'] and not consultation.appointment %}
+        <a href="{{ url_for('client.book_appointment', consultation_id=consultation.id) }}" class="btn btn-outline-primary btn-sm">
+          <i class="fas fa-calendar-plus me-1"></i>حجز موعد
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

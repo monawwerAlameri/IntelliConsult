@@ -1,0 +1,128 @@
+{% extends 'consultant/base_consultant.html' %}
+{% block title %}{{ 'لوحة المستشار' if rtl else 'Consultant Dashboard' }} — ICMP{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>{{ 'مرحباً،' if rtl else 'Welcome,' }} {{ current_user.name }} <span style="font-size:1.4rem">👋</span></h1>
+    <div class="subtitle">
+      <i class="fas fa-briefcase me-1"></i> {{ current_user.specialty }}
+      {% if current_user.years_experience %} • {{ current_user.years_experience }} {{ 'سنوات خبرة' if rtl else 'years exp.' }}{% endif %}
+    </div>
+  </div>
+  <a href="{{ url_for('consultant.availability') }}" class="btn btn-icmp">
+    <i class="fas fa-clock me-1"></i> {{ 'إدارة التوفر' if rtl else 'Availability' }}
+  </a>
+</div>
+
+<div class="stat-grid">
+  {% set items = [
+    (('مواعيد معلقة' if rtl else 'Pending'), stats.pending_appointments, 'fa-clock', 'warn'),
+    (('استشارات نشطة' if rtl else 'Active'), stats.active_consultations, 'fa-comments', ''),
+    (('مكتملة' if rtl else 'Completed'), stats.completed, 'fa-check-circle', 'success'),
+    (('التقييم' if rtl else 'Rating'), stats.rating or 0, 'fa-star', 'info'),
+  ] %}
+  {% for label, val, icon, color in items %}
+  <div class="stat-card">
+    <div class="stat-top">
+      <div class="stat-icon {{ color }}"><i class="fas {{ icon }}"></i></div>
+    </div>
+    <div class="stat-label">{{ label }}</div>
+    <div class="stat-value">{{ val }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="fas fa-calendar me-2 text-icmp"></i>{{ 'المواعيد القادمة' if rtl else 'Upcoming Appointments' }}</h5>
+        <a href="{{ url_for('consultant.appointments') }}" class="btn btn-soft btn-sm">{{ 'الكل' if rtl else 'All' }}</a>
+      </div>
+      <div class="card-body p-0">
+        {% if appointments %}
+        <div class="table-responsive">
+          <table class="table table-responsive-cards mb-0 align-middle">
+            <thead>
+              <tr><th>{{ 'العميل' if rtl else 'Client' }}</th><th>{{ 'الموعد' if rtl else 'Date' }}</th><th>{{ 'المدة' if rtl else 'Duration' }}</th><th>{{ 'الحالة' if rtl else 'Status' }}</th><th></th></tr>
+            </thead>
+            <tbody>
+              {% for a in appointments %}
+              <tr>
+                <td data-label="{{ 'العميل' if rtl else 'Client' }}" class="fw-semibold">{{ a.client.name }}</td>
+                <td data-label="{{ 'الموعد' if rtl else 'Date' }}">{{ a.scheduled_at.strftime('%Y/%m/%d %H:%M') }}</td>
+                <td data-label="{{ 'المدة' if rtl else 'Duration' }}">{{ a.duration_minutes }} {{ 'د' if rtl else 'min' }}</td>
+                <td data-label="{{ 'الحالة' if rtl else 'Status' }}">
+                  <span class="badge bg-{{ 'warning-soft' if a.status == 'pending' else ('info-soft' if a.status == 'confirmed' else 'success-soft') }}">{{ a.status_label }}</span>
+                </td>
+                <td data-label="{{ 'إجراء' if rtl else 'Action' }}">
+                  {% if a.status == 'pending' %}
+                  <form method="POST" action="{{ url_for('consultant.appointment_action', appt_id=a.id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="confirm">
+                    <button class="btn btn-sm" style="background:var(--success);color:white"><i class="fas fa-check"></i></button>
+                  </form>
+                  <form method="POST" action="{{ url_for('consultant.appointment_action', appt_id=a.id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="cancel">
+                    <button class="btn btn-sm btn-outline-danger" data-confirm="{{ 'سيتم إلغاء هذا الموعد' if rtl else 'Cancel this appointment?' }}"><i class="fas fa-times"></i></button>
+                  </form>
+                  {% elif a.status == 'confirmed' %}
+                  <form method="POST" action="{{ url_for('consultant.appointment_action', appt_id=a.id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="complete">
+                    <button class="btn btn-icmp btn-sm">{{ 'اكتمل' if rtl else 'Complete' }}</button>
+                  </form>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4 text-muted">
+          <i class="far fa-calendar-times fa-2x mb-2 opacity-50"></i>
+          <p class="small mb-0">{{ 'لا توجد مواعيد قادمة' if rtl else 'No upcoming appointments' }}</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card mb-4">
+      <div class="card-header"><h5 class="mb-0"><i class="fas fa-history me-2 text-icmp"></i>{{ 'آخر الاستشارات' if rtl else 'Recent Cases' }}</h5></div>
+      <div class="card-body p-0">
+        {% if recent_consultations %}
+          {% for c in recent_consultations %}
+          <div class="d-flex align-items-center gap-3 p-3 {{ 'border-bottom' if not loop.last else '' }}">
+            <div class="rounded-3 d-inline-flex align-items-center justify-content-center" style="width:40px;height:40px;background:var(--primary-soft);color:var(--primary)">
+              <i class="fas fa-comment"></i>
+            </div>
+            <div class="flex-grow-1">
+              <div class="fw-semibold small">{{ c.title[:35] }}{% if c.title|length > 35 %}...{% endif %}</div>
+              <div class="text-muted" style="font-size:.72rem">{{ c.client.name }} • {{ c.created_at.strftime('%m/%d') }}</div>
+            </div>
+            <span class="badge bg-{{ 'success-soft' if c.status == 'completed' else 'info-soft' }}">{{ c.status_label }}</span>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="p-3 text-center text-muted small">{{ 'لا توجد استشارات بعد' if rtl else 'No cases yet' }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h5 class="mb-0"><i class="fas fa-bolt me-2 text-icmp"></i>{{ 'إجراءات سريعة' if rtl else 'Quick Actions' }}</h5></div>
+      <div class="card-body d-flex flex-column gap-2">
+        <a href="{{ url_for('consultant.appointments') }}" class="btn btn-soft btn-sm"><i class="fas fa-calendar me-2"></i>{{ 'إدارة المواعيد' if rtl else 'Manage Appointments' }}</a>
+        <a href="{{ url_for('consultant.consultations') }}" class="btn btn-soft btn-sm"><i class="fas fa-comments me-2"></i>{{ 'الاستشارات' if rtl else 'Consultations' }}</a>
+        <a href="{{ url_for('consultant.availability') }}" class="btn btn-soft btn-sm"><i class="fas fa-clock me-2"></i>{{ 'أوقات التوفر' if rtl else 'Availability' }}</a>
+        <a href="{{ url_for('consultant.profile') }}" class="btn btn-soft btn-sm"><i class="fas fa-user-edit me-2"></i>{{ 'ملفي الشخصي' if rtl else 'My Profile' }}</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

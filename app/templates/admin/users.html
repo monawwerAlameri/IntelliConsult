@@ -1,0 +1,301 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ 'إدارة المستخدمين' if rtl else 'Users Management' }} — ICMP{% endblock %}
+{% block page_title %}{{ 'إدارة المستخدمين' if rtl else 'Users Management' }}{% endblock %}
+{% block content %}
+
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+  <div>
+    <h1>{{ 'المستخدمون' if rtl else 'Users' }}</h1>
+    <div class="subtitle">{{ 'إدارة العملاء والمستشارين والمديرين' if rtl else 'Manage clients, consultants, and admins' }}</div>
+  </div>
+  <button type="button" class="btn btn-icmp" data-bs-toggle="modal" data-bs-target="#addUserModal">
+    <i class="fas fa-user-plus me-2"></i>{{ 'إضافة مستخدم جديد' if rtl else 'Add New User' }}
+  </button>
+</div>
+
+<div class="admin-card">
+  <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+    {% for r, app_val, label_ar, label_en in [('','','الكل','All'), ('client','','العملاء','Clients'), ('consultant','','المستشارون','Consultants'), ('consultant','0','بانتظار الاعتماد','Pending Approval'), ('admin','','المديرون','Admins')] %}
+    <a href="{{ url_for('admin.users', role=r, approved=app_val, search=search) }}"
+       class="btn btn-sm {{ 'btn-icmp' if (role == r and approved == app_val) else 'btn-soft' }}">{{ label_ar if rtl else label_en }}</a>
+    {% endfor %}
+    <form class="d-flex ms-auto gap-2" method="GET" style="min-width:240px">
+      <input type="hidden" name="role" value="{{ role }}">
+      {% if approved %}<input type="hidden" name="approved" value="{{ approved }}">{% endif %}
+      <input type="text" name="search" class="form-control form-control-sm" placeholder="{{ 'بحث...' if rtl else 'Search...' }}" value="{{ search }}">
+      <button class="btn btn-sm btn-icmp"><i class="fas fa-search"></i></button>
+    </form>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-responsive-cards mb-0 align-middle">
+      <thead>
+        <tr>
+          <th>{{ 'المستخدم' if rtl else 'User' }}</th>
+          <th>{{ 'الدور' if rtl else 'Role' }}</th>
+          <th>{{ 'الحالة' if rtl else 'Status' }}</th>
+          <th>{{ 'تاريخ التسجيل' if rtl else 'Registered' }}</th>
+          <th>{{ 'آخر دخول' if rtl else 'Last Login' }}</th>
+          <th>{{ 'إجراءات' if rtl else 'Actions' }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users.items %}
+        <tr>
+          <td data-label="{{ 'المستخدم' if rtl else 'User' }}">
+            <div class="d-flex align-items-center gap-2">
+              <div class="rounded-circle d-inline-flex align-items-center justify-content-center text-white" style="width:38px;height:38px;background:var(--gradient-primary);font-size:.85rem;flex-shrink:0">
+                <i class="fas {{ 'fa-user-shield' if u.is_admin else ('fa-user-tie' if u.is_consultant else 'fa-user') }}"></i>
+              </div>
+              <div>
+                <div class="fw-semibold">{{ u.name }}</div>
+                <div class="text-muted small">{{ u.email }}</div>
+                {% if u.phone %}<div class="text-muted" style="font-size:.72rem">{{ u.phone }}</div>{% endif %}
+                {% if u.is_consultant and u.specialty %}<div class="small text-icmp">{{ u.specialty }}</div>{% endif %}
+              </div>
+            </div>
+          </td>
+          <td data-label="{{ 'الدور' if rtl else 'Role' }}">
+            <span class="badge bg-primary-soft">{{ {'client': ('عميل' if rtl else 'Client'),'consultant': ('مستشار' if rtl else 'Consultant'),'admin': ('مدير' if rtl else 'Admin')}[u.role] }}</span>
+          </td>
+          <td data-label="{{ 'الحالة' if rtl else 'Status' }}">
+            <div class="d-flex flex-column gap-1">
+              <span class="badge bg-{{ 'success-soft' if u.is_active else 'danger-soft' }}">
+                {{ ('نشط' if rtl else 'Active') if u.is_active else ('موقوف' if rtl else 'Suspended') }}
+              </span>
+              {% if u.is_consultant %}
+              <span class="badge bg-{{ 'info-soft' if u.is_approved else 'warning-soft' }}">
+                {{ ('معتمد' if rtl else 'Approved') if u.is_approved else ('قيد المراجعة' if rtl else 'Pending') }}
+              </span>
+              {% endif %}
+            </div>
+          </td>
+          <td data-label="{{ 'تاريخ التسجيل' if rtl else 'Registered' }}" class="text-muted small">{{ u.created_at.strftime('%Y/%m/%d') }}</td>
+          <td data-label="{{ 'آخر دخول' if rtl else 'Last Login' }}" class="text-muted small">{{ u.last_login.strftime('%Y/%m/%d') if u.last_login else '—' }}</td>
+          <td data-label="{{ 'إجراءات' if rtl else 'Actions' }}">
+            <div class="d-flex gap-1 flex-wrap">
+              <a href="{{ url_for('admin.edit_user', user_id=u.id) }}" class="btn btn-soft btn-sm" title="{{ 'تعديل' if rtl else 'Edit' }}">
+                <i class="fas fa-edit"></i>
+              </a>
+              {% if u.is_consultant and not u.is_approved %}
+              <form method="POST" action="{{ url_for('admin.approve_consultant', user_id=u.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm" style="background:var(--success);color:white" title="{{ 'اعتماد' if rtl else 'Approve' }}"><i class="fas fa-check"></i></button>
+              </form>
+              {% endif %}
+              {% if u.id != current_user.id %}
+              <form method="POST" action="{{ url_for('admin.toggle_active', user_id=u.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm {{ 'btn-outline-danger' if u.is_active else 'btn-outline-success' }}"
+                        data-confirm="{{ ('سيتم تعطيل هذا المستخدم' if rtl else 'This user will be disabled') if u.is_active else ('سيتم تفعيل هذا المستخدم' if rtl else 'This user will be enabled') }}"
+                        title="{{ ('تعطيل' if rtl else 'Disable') if u.is_active else ('تفعيل' if rtl else 'Enable') }}">
+                  <i class="fas {{ 'fa-ban' if u.is_active else 'fa-check-circle' }}"></i>
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if users.pages > 1 %}
+  <div class="p-3 d-flex justify-content-center gap-1 flex-wrap">
+    {% for p in users.iter_pages() %}
+      {% if p %}
+      <a href="{{ url_for('admin.users', page=p, role=role, approved=approved, search=search) }}"
+         class="btn btn-sm {{ 'btn-icmp' if p == users.page else 'btn-soft' }}">{{ p }}</a>
+      {% else %}<span class="text-muted px-1">…</span>{% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+<!-- Modal: Add New User -->
+<div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-bottom-0 pb-0 pt-4 px-4">
+        <h5 class="modal-title fw-bold" id="addUserModalLabel">
+          <i class="fas fa-user-plus text-icmp me-2"></i>{{ 'إضافة مستخدم جديد' if rtl else 'Add New User' }}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <form id="addUserForm" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">{{ 'الاسم الكامل' if rtl else 'Full Name' }} <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0"><i class="fas fa-user text-muted"></i></span>
+                <input type="text" name="name" class="form-control border-start-0" placeholder="{{ 'أدخل الاسم الكامل' if rtl else 'Enter full name' }}" required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">{{ 'البريد الإلكتروني' if rtl else 'Email Address' }} <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0"><i class="fas fa-envelope text-muted"></i></span>
+                <input type="email" name="email" class="form-control border-start-0" placeholder="user@example.com" required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">{{ 'كلمة المرور' if rtl else 'Password' }} <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0"><i class="fas fa-lock text-muted"></i></span>
+                <input type="password" name="password" class="form-control border-start-0" placeholder="••••••••" required minlength="8">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">{{ 'رقم الهاتف' if rtl else 'Phone Number' }}</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0"><i class="fas fa-phone text-muted"></i></span>
+                <input type="text" name="phone" class="form-control border-start-0" placeholder="+9665xxxxxxxx">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">{{ 'الدور / الصلاحية' if rtl else 'User Role' }}</label>
+              <select name="role" id="newUserRole" class="form-select">
+                <option value="client">{{ 'عميل' if rtl else 'Client' }}</option>
+                <option value="consultant">{{ 'مستشار' if rtl else 'Consultant' }}</option>
+                <option value="admin">{{ 'مدير نظام' if rtl else 'Admin' }}</option>
+              </select>
+            </div>
+            <div class="col-md-6 d-flex align-items-center gap-4 pt-4">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" name="is_active" id="newUserActive" checked>
+                <label class="form-check-label fw-semibold" for="newUserActive">{{ 'حساب نشط' if rtl else 'Active' }}</label>
+              </div>
+              <div class="form-check form-switch" id="approvedSwitchWrap">
+                <input class="form-check-input" type="checkbox" name="is_approved" id="newUserApproved" checked>
+                <label class="form-check-label fw-semibold" for="newUserApproved">{{ 'معتمد' if rtl else 'Approved' }}</label>
+              </div>
+            </div>
+
+            <!-- Consultant Specific Fields -->
+            <div id="consultantFields" class="col-12 p-3 bg-light rounded-3 d-none mt-3">
+              <div class="fw-bold mb-2 text-icmp"><i class="fas fa-user-tie me-1"></i>{{ 'بيانات المستشار' if rtl else 'Consultant Details' }}</div>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">{{ 'التخصص' if rtl else 'Specialty' }}</label>
+                  <input type="text" name="specialty" class="form-control form-control-sm" placeholder="{{ 'مثال: قانون تجاري، استشارات مالية' if rtl else 'e.g., Commercial Law' }}">
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label small fw-semibold">{{ 'السعر / الساعة (ر.س)' if rtl else 'Hourly Rate (SAR)' }}</label>
+                  <input type="number" step="0.1" name="hourly_rate" class="form-control form-control-sm" placeholder="200">
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label small fw-semibold">{{ 'سنوات الخبرة' if rtl else 'Years of Exp' }}</label>
+                  <input type="number" name="years_experience" class="form-control form-control-sm" placeholder="5">
+                </div>
+                <div class="col-12">
+                  <label class="form-label small fw-semibold">{{ 'نبذة تعريفية' if rtl else 'Bio' }}</label>
+                  <textarea name="bio" rows="2" class="form-control form-control-sm" placeholder="{{ 'نبذة مختصرة عن خبرات المستشار...' if rtl else 'Brief bio...' }}"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <button type="button" class="btn btn-soft" data-bs-dismiss="modal">{{ 'إلغاء' if rtl else 'Cancel' }}</button>
+            <button type="submit" class="btn btn-icmp px-4" id="submitUserBtn">
+              <i class="fas fa-check me-1"></i>{{ 'حفظ المستخدم' if rtl else 'Save User' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const roleSelect = document.getElementById('newUserRole');
+  const consultantFields = document.getElementById('consultantFields');
+  const userForm = document.getElementById('addUserForm');
+  const submitBtn = document.getElementById('submitUserBtn');
+
+  if (roleSelect && consultantFields) {
+    roleSelect.addEventListener('change', () => {
+      if (roleSelect.value === 'consultant') {
+        consultantFields.classList.remove('d-none');
+      } else {
+        consultantFields.classList.add('d-none');
+      }
+    });
+  }
+
+  if (userForm) {
+    userForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(userForm);
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<i class="fas fa-spinner fa-spin me-1"></i>{{ 'جاري الحفظ...' if rtl else 'Saving...' }}`;
+
+      try {
+        const response = await fetch("{{ url_for('admin.add_user') }}", {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content
+          }
+        });
+        const data = await response.json();
+
+        if (data.ok) {
+          const modalEl = document.getElementById('addUserModal');
+          const modalInstance = bootstrap.Modal.getInstance(modalEl);
+          if (modalInstance) modalInstance.hide();
+
+          // SweetAlert success modal matching the login success popup style exactly
+          Swal.fire({
+            title: window.ICMP_RTL ? `تمت الإضافة بنجاح! 🎉` : `Added Successfully! 🎉`,
+            html: `<div style="font-size:1.15rem;font-weight:700;color:var(--primary,#6366f1);margin-bottom:6px">${escapeHtml(data.name)}</div>
+                   <div style="color:#64748b;font-size:.95rem">${window.ICMP_RTL ? 'تم إنشاء حساب المستخدم بنجاح وإضافته إلى النظام' : 'The user account has been successfully created and added to the system'}</div>`,
+            icon: 'success',
+            showConfirmButton: false,
+            timer: 2600,
+            timerProgressBar: true,
+            background: 'linear-gradient(135deg,#ffffff 0%,#f5f3ff 60%,#fce7f3 100%)',
+            backdrop: `rgba(99,102,241,0.18)`,
+            customClass: { popup: 'icmp-welcome-popup', title: 'icmp-welcome-title' },
+            showClass: { popup: 'animate__animated animate__bounceIn' },
+            hideClass: { popup: 'animate__animated animate__fadeOutUp' },
+          }).then(() => {
+            window.location.reload();
+          });
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: window.ICMP_RTL ? 'خطأ في الإضافة' : 'Error',
+            text: data.error || (window.ICMP_RTL ? 'حدث خطأ أثناء إضافة المستخدم' : 'Failed to add user'),
+            confirmButtonColor: 'var(--primary)',
+            confirmButtonText: window.ICMP_RTL ? 'حسناً' : 'OK',
+            customClass: { popup: 'icmp-alert' }
+          });
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<i class="fas fa-check me-1"></i>{{ 'حفظ المستخدم' if rtl else 'Save User' }}`;
+        }
+      } catch (err) {
+        Swal.fire({
+          icon: 'error',
+          title: window.ICMP_RTL ? 'خطأ في الاتصال' : 'Connection Error',
+          text: err.message || (window.ICMP_RTL ? 'تعذر الاتصال بالخادم' : 'Server error'),
+          confirmButtonColor: 'var(--primary)',
+          confirmButtonText: window.ICMP_RTL ? 'حسناً' : 'OK',
+          customClass: { popup: 'icmp-alert' }
+        });
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<i class="fas fa-check me-1"></i>{{ 'حفظ المستخدم' if rtl else 'Save User' }}`;
+      }
+    });
+  }
+});
+</script>
+{% endblock %}
+

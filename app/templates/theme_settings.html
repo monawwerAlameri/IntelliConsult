@@ -1,0 +1,89 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ 'تخصيص الهوية البصرية' if rtl else 'Customize Theme' }} — ICMP Admin{% endblock %}
+{% block page_title %}{{ 'تخصيص الهوية البصرية' if rtl else 'Visual Theme Settings' }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-palette me-2"></i>{{ 'الهوية البصرية' if rtl else 'Visual Identity' }}</h1>
+    <div class="subtitle">{{ 'اختر مجموعة الألوان التي تعكس هويتك. سيتم تطبيقها على كامل النظام.' if rtl else 'Pick a color set that reflects your identity. Applied across the system.' }}</div>
+  </div>
+  <a href="javascript:history.back()" class="btn btn-soft">
+    <i class="fas fa-arrow-{{ 'right' if rtl else 'left' }} me-1"></i> {{ 'رجوع' if rtl else 'Back' }}
+  </a>
+</div>
+
+<div class="row g-4">
+  {% set themes = [
+    ('royal',    'الملكي البنفسجي' if rtl else 'Royal Purple',   '#6366f1', '#8b5cf6', '#ec4899'),
+    ('ocean',    'المحيط الأزرق'   if rtl else 'Ocean Blue',     '#0ea5e9', '#06b6d4', '#14b8a6'),
+    ('emerald',  'الزمرد الأخضر'   if rtl else 'Emerald Green',  '#10b981', '#14b8a6', '#06b6d4'),
+    ('sunset',   'الغروب البرتقالي' if rtl else 'Sunset Orange', '#f97316', '#ef4444', '#ec4899'),
+    ('rose',     'الوردي الأنيق'   if rtl else 'Elegant Rose',   '#e11d48', '#ec4899', '#d946ef'),
+    ('midnight', 'منتصف الليل'     if rtl else 'Midnight Blue',  '#1e40af', '#6366f1', '#8b5cf6'),
+    ('aurora',   'الفجر الذهبي'    if rtl else 'Golden Aurora',  '#92400e', '#d97706', '#fbbf24'),
+    ('forest',   'الغابة الداكنة'  if rtl else 'Dark Forest',    '#052e16', '#166534', '#16a34a'),
+    ('galaxy',   'مجرة الكون'      if rtl else 'Cosmic Galaxy',  '#1e1b4b', '#7c3aed', '#db2777'),
+  ] %}
+  {% for tid, tname, c1, c2, c3 in themes %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100" style="overflow:hidden">
+      <div style="height: 140px; background: linear-gradient(135deg, {{ c1 }} 0%, {{ c2 }} 50%, {{ c3 }} 100%); position:relative; display:flex; align-items:center; justify-content:center;">
+        {% if current_theme == tid %}
+        <div class="position-absolute top-0 end-0 m-2">
+          <span class="badge bg-light text-dark"><i class="fas fa-check"></i> {{ 'مفعّل' if rtl else 'Active' }}</span>
+        </div>
+        {% endif %}
+        <i class="fas fa-palette text-white" style="font-size: 3rem; opacity:.85"></i>
+      </div>
+      <div class="card-body">
+        <h5 class="fw-bold mb-2">{{ tname }}</h5>
+        <div class="d-flex gap-2 mb-3">
+          <span class="rounded-circle" style="width:24px;height:24px;background:{{ c1 }};border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,.15)"></span>
+          <span class="rounded-circle" style="width:24px;height:24px;background:{{ c2 }};border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,.15)"></span>
+          <span class="rounded-circle" style="width:24px;height:24px;background:{{ c3 }};border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,.15)"></span>
+        </div>
+        <a href="{{ url_for('set_theme', theme=tid) }}" class="btn {{ 'btn-icmp' if current_theme != tid else 'btn-soft' }} w-100">
+          {% if current_theme == tid %}
+            <i class="fas fa-check me-1"></i> {{ 'الثيم الحالي' if rtl else 'Current Theme' }}
+          {% else %}
+            <i class="fas fa-magic me-1"></i> {{ 'تطبيق' if rtl else 'Apply' }}
+          {% endif %}
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card mt-4">
+  <div class="card-body">
+    <h5 class="fw-bold mb-3"><i class="fas fa-eye me-2"></i>{{ 'معاينة الألوان' if rtl else 'Color Preview' }}</h5>
+    <div class="row g-3">
+      <div class="col-md-6 col-lg-3">
+        <button class="btn btn-icmp w-100"><i class="fas fa-rocket me-1"></i> {{ 'زر رئيسي' if rtl else 'Primary' }}</button>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <button class="btn btn-icmp-accent w-100"><i class="fas fa-bolt me-1"></i> {{ 'زر ثانوي' if rtl else 'Accent' }}</button>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <button class="btn btn-soft w-100"><i class="fas fa-feather me-1"></i> {{ 'زر ناعم' if rtl else 'Soft' }}</button>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <button class="btn btn-outline-icmp w-100"><i class="fas fa-circle me-1"></i> {{ 'زر محيطي' if rtl else 'Outline' }}</button>
+      </div>
+    </div>
+    <div class="row g-3 mt-1">
+      <div class="col-md-6">
+        <div class="alert alert-info mb-0"><i class="fas fa-info-circle me-2"></i>{{ 'تنبيه معلومات' if rtl else 'Info alert' }}</div>
+      </div>
+      <div class="col-md-6">
+        <span class="badge bg-primary-soft me-1">{{ 'وسم' if rtl else 'Tag' }}</span>
+        <span class="badge bg-success-soft me-1">{{ 'نشط' if rtl else 'Active' }}</span>
+        <span class="badge bg-warning-soft me-1">{{ 'انتظار' if rtl else 'Pending' }}</span>
+        <span class="badge bg-danger-soft">{{ 'مرفوض' if rtl else 'Rejected' }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ 'الإيرادات والمالية' if rtl else 'Revenue & Financials' }} — ICMP Admin{% endblock %}
+{% block page_title %}{{ 'الإيرادات والتحصيلات المالية' if rtl else 'Platform Revenue & Invoices' }}{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1"><i class="fas fa-money-bill-wave me-2 text-success"></i>{{ 'الإيرادات والبيانات المالية' if rtl else 'Revenue & Financial Overview' }}</h1>
+    <div class="subtitle text-muted">{{ 'تتبع التدفقات النقدية، عمولات المنصة، مستحقات المستشارين، وحالات السداد' if rtl else 'Track platform cashflow, commission, consultant payouts, and payment records' }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('admin.export_center') }}" class="btn btn-icmp">
+      <i class="fas fa-file-export me-1"></i>{{ 'تصدير التقارير المالية' if rtl else 'Export Financials' }}
+    </a>
+  </div>
+</div>
+
+<!-- Financial Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+      <div class="text-success fs-3 mb-1"><i class="fas fa-wallet"></i></div>
+      <div class="fs-4 fw-bold text-dark">{{ '{:,.2f}'.format(total_revenue) }} <span class="fs-6 text-muted">{{ 'ر.س' if rtl else 'SAR' }}</span></div>
+      <div class="text-muted small">{{ 'إجمالي الإيرادات' if rtl else 'Total Gross Revenue' }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+      <div class="text-icmp fs-3 mb-1"><i class="fas fa-percentage"></i></div>
+      <div class="fs-4 fw-bold text-dark">{{ '{:,.2f}'.format(platform_commission) }} <span class="fs-6 text-muted">{{ 'ر.س' if rtl else 'SAR' }}</span></div>
+      <div class="text-muted small">{{ 'عمولة المنصة (15%)' if rtl else 'Platform Fee (15%)' }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+      <div class="text-primary fs-3 mb-1"><i class="fas fa-hand-holding-usd"></i></div>
+      <div class="fs-4 fw-bold text-dark">{{ '{:,.2f}'.format(consultant_payouts) }} <span class="fs-6 text-muted">{{ 'ر.س' if rtl else 'SAR' }}</span></div>
+      <div class="text-muted small">{{ 'مستحقات المستشارين' if rtl else 'Consultants Payouts' }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+      <div class="text-info fs-3 mb-1"><i class="fas fa-receipt"></i></div>
+      <div class="fs-4 fw-bold text-dark">{{ successful_payments_count }}</div>
+      <div class="text-muted small">{{ 'المعاملات الناجحة' if rtl else 'Successful Payments' }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Transactions Table -->
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h5 class="fw-bold mb-0 text-dark"><i class="fas fa-list-alt me-2 text-icmp"></i>{{ 'سجل العمليات والمدفوعات' if rtl else 'Payment Transactions History' }}</h5>
+    <div class="small text-muted">{{ payments|length }} {{ 'معاملة مسجلة' if rtl else 'Transactions' }}</div>
+  </div>
+
+  {% if payments %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>{{ 'رقم المعاملة' if rtl else 'Transaction #' }}</th>
+          <th>{{ 'العميل' if rtl else 'Client' }}</th>
+          <th>{{ 'الاستشارة' if rtl else 'Consultation' }}</th>
+          <th>{{ 'المبلغ' if rtl else 'Amount' }}</th>
+          <th>{{ 'طريقة الدفع' if rtl else 'Method' }}</th>
+          <th>{{ 'الحالة' if rtl else 'Status' }}</th>
+          <th>{{ 'التاريخ' if rtl else 'Date' }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in payments %}
+        <tr>
+          <td class="font-monospace small fw-bold">#{{ p.transaction_id or p.id }}</td>
+          <td>
+            <div class="fw-bold">{{ p.client_user.name if p.client_user else ('مستخدم #' ~ p.user_id) }}</div>
+            <div class="small text-muted">{{ p.client_user.email if p.client_user else '' }}</div>
+          </td>
+          <td>
+            {% if p.consultation %}
+            <a href="{{ url_for('admin.consultations') }}" class="text-decoration-none">
+              #{{ p.consultation_id }} - {{ p.consultation.title[:30] }}
+            </a>
+            {% else %}
+            #{{ p.consultation_id }}
+            {% endif %}
+          </td>
+          <td class="fw-bold text-dark">{{ '{:,.2f}'.format(p.amount) }} {{ p.currency }}</td>
+          <td>
+            <span class="badge bg-light text-dark border">
+              <i class="fas fa-credit-card me-1"></i>{{ p.payment_method or p.gateway or 'Mada / Card' }}
+            </span>
+          </td>
+          <td>
+            {% if p.status == 'paid' or p.status == 'completed' %}
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill">
+              <i class="fas fa-check-circle me-1"></i>{{ 'مدفوع' if rtl else 'Paid' }}
+            </span>
+            {% elif p.status == 'pending' %}
+            <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 rounded-pill">
+              <i class="fas fa-hourglass-half me-1"></i>{{ 'معلق' if rtl else 'Pending' }}
+            </span>
+            {% else %}
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded-pill">
+              {{ p.status_label }}
+            </span>
+            {% endif %}
+          </td>
+          <td class="small text-muted">{{ p.created_at.strftime('%Y-%m-%d %H:%M') if p.created_at else 'N/A' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <div class="text-muted mb-3" style="font-size: 3.5rem;"><i class="fas fa-file-invoice-dollar"></i></div>
+    <h5 class="fw-bold">{{ 'لا توجد معاملات مالية مسجلة' if rtl else 'No Transactions Yet' }}</h5>
+    <p class="text-muted">{{ 'عند إتمام العملاء لحجوزات الاستشارات ستظهر الفواتير والمبالغ المحصلة هنا.' if rtl else 'Client booking payments will be displayed here automatically.' }}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

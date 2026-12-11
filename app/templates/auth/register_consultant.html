@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'التسجيل كمستشار' if rtl else 'Become a Consultant' }} — ICMP{% endblock %}
+{% block navbar %}{% endblock %}
+{% block main_class %}auth-page{% endblock %}
+{% block content %}
+<div class="auth-side">
+  <div class="auth-side-content">
+    <div class="d-inline-flex align-items-center justify-content-center mb-4 rounded-3" style="width:72px;height:72px;background:rgba(255,255,255,.2);backdrop-filter:blur(10px);font-size:1.8rem">
+      <i class="fas fa-user-tie"></i>
+    </div>
+    <h2>{{ 'كن مستشاراً معتمداً' if rtl else 'Become a Certified Consultant' }}</h2>
+    <p>{{ 'انضم لشبكتنا من الخبراء وقدّم استشاراتك لآلاف العملاء حول العالم.' if rtl else 'Join our network of experts and serve thousands of clients worldwide.' }}</p>
+    <ul class="auth-side-features">
+      <li><i class="fas fa-coins"></i> {{ 'دخل إضافي مجدي' if rtl else 'Earn additional income' }}</li>
+      <li><i class="fas fa-calendar"></i> {{ 'مرونة كاملة في وقتك' if rtl else 'Full schedule flexibility' }}</li>
+      <li><i class="fas fa-globe"></i> {{ 'وصول لعملاء عالميين' if rtl else 'Reach global clients' }}</li>
+    </ul>
+  </div>
+</div>
+
+<div class="auth-form-wrap">
+  <div class="auth-form" style="max-width:580px">
+    <a href="{{ url_for('root') }}" class="auth-back-btn">
+      <i class="fas fa-{{ 'arrow-right' if rtl else 'arrow-left' }}"></i>
+      <span>{{ 'العودة للرئيسية' if rtl else 'Back to Home' }}</span>
+    </a>
+    <h2 class="auth-title">{{ 'مستشار محترف' if rtl else 'Professional Consultant' }}</h2>
+    <p class="auth-subtitle">{{ 'انضم كمستشار معتمد في منصة ICMP' if rtl else 'Join as a certified consultant on ICMP' }}</p>
+
+    <div class="alert alert-info small">
+      <i class="fas fa-info-circle me-1"></i>
+      {{ 'سيتم مراجعة طلبك من فريق الإدارة قبل تفعيل حسابك.' if rtl else 'Your application will be reviewed before activation.' }}
+    </div>
+
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">{{ form.name.label.text }}</label>
+          {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else "")) }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ form.email.label.text }}</label>
+          {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else "")) }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ form.phone.label.text }}</label>
+          {{ form.phone(class="form-control" + (" is-invalid" if form.phone.errors else "")) }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ form.specialty.label.text }}</label>
+          {{ form.specialty(class="form-control" + (" is-invalid" if form.specialty.errors else ""), placeholder=('مثال: القانون التجاري' if rtl else 'e.g. Commercial Law')) }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ form.years_experience.label.text }}</label>
+          {{ form.years_experience(class="form-control", placeholder="0") }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ form.hourly_rate.label.text }}</label>
+          {{ form.hourly_rate(class="form-control", placeholder="0.0") }}
+        </div>
+        <div class="col-12">
+          <label class="form-label">{{ form.bio.label.text }}</label>
+          {{ form.bio(class="form-control", rows=3, placeholder=('اكتب نبذة مختصرة عن خبراتك...' if rtl else 'Brief bio about your expertise...')) }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ form.password.label.text }}</label>
+          {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else "")) }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ form.password2.label.text }}</label>
+          {{ form.password2(class="form-control" + (" is-invalid" if form.password2.errors else "")) }}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-icmp w-100 py-2 mt-4">
+        <i class="fas fa-paper-plane me-2"></i>{{ 'إرسال الطلب' if rtl else 'Submit Application' }}
+      </button>
+    </form>
+
+    <p class="text-center mt-4 small text-muted">
+      {{ 'لديك حساب؟' if rtl else 'Already have an account?' }} <a href="{{ url_for('auth.login') }}" class="text-icmp fw-bold">{{ 'سجل دخولك' if rtl else 'Sign in' }}</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

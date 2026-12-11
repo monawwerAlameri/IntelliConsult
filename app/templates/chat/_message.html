@@ -1,0 +1,96 @@
+{# Renders a single message bubble. Expects variable 'm' (dict from to_dict). #}
+{% set is_mine = (m.sender_id == current_user.id) %}
+<div class="msg-row {{ 'mine' if is_mine else 'theirs' }}" data-msg-id="{{ m.id }}" data-sender-id="{{ m.sender_id or 0 }}">
+  {% if not is_mine %}
+  <div class="msg-avatar">
+    {% if m.sender_avatar %}
+      <img src="{{ m.sender_avatar }}" alt="">
+    {% else %}
+      <span>{{ (m.sender_name[:1] if m.sender_name else '?')|upper }}</span>
+    {% endif %}
+  </div>
+  {% endif %}
+  <div class="msg-bubble {{ 'is-deleted' if m.is_deleted else '' }} {{ 'media' if m.message_type in ['image','video'] else '' }} {{ 'is-pinned' if m.is_pinned else '' }}">
+    {% if m.reply_to %}
+    <div class="msg-reply-quote" onclick="ChatApp.scrollToMsg({{ m.reply_to.id }})">
+      <div class="rq-bar"></div>
+      <div class="rq-body">
+        <div class="rq-name">{{ m.reply_to.sender_name }}</div>
+        <div class="rq-text">
+          {% if m.reply_to.message_type == 'image' %}<i class="fas fa-image"></i> {{ 'صورة' if rtl else 'Image' }}
+          {% elif m.reply_to.message_type == 'video' %}<i class="fas fa-video"></i> {{ 'فيديو' if rtl else 'Video' }}
+          {% elif m.reply_to.message_type == 'audio' %}<i class="fas fa-microphone"></i> {{ 'رسالة صوتية' if rtl else 'Voice message' }}
+          {% elif m.reply_to.message_type == 'file' %}<i class="fas fa-paperclip"></i> {{ 'ملف' if rtl else 'File' }}
+          {% else %}{{ m.reply_to.content }}{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if m.is_deleted %}
+      <div class="msg-text deleted-text"><i class="fas fa-ban me-1"></i>{{ 'تم حذف هذه الرسالة' if rtl else 'This message was deleted' }}</div>
+    {% else %}
+      {% if m.message_type == 'image' %}
+        <div class="msg-image" onclick="ChatApp.openLightbox('image','{{ m.file_url }}')">
+          <img src="{{ m.file_url }}" alt="">
+        </div>
+      {% elif m.message_type == 'video' %}
+        <div class="msg-video">
+          <video src="{{ m.file_url }}" controls preload="metadata"></video>
+        </div>
+      {% elif m.message_type == 'audio' %}
+        <div class="msg-audio">
+          <audio src="{{ m.file_url }}" controls preload="metadata"></audio>
+        </div>
+      {% elif m.message_type == 'file' %}
+        <a class="msg-file" href="{{ m.file_url }}" target="_blank" download="{{ m.file_name }}">
+          <div class="file-icon"><i class="fas fa-file-lines"></i></div>
+          <div class="file-meta">
+            <div class="file-name">{{ m.file_name }}</div>
+            <div class="file-size">{{ ((m.file_size or 0) / 1024)|round(1) }} KB</div>
+          </div>
+          <i class="fas fa-download"></i>
+        </a>
+      {% endif %}
+      {% if m.content %}
+      <div class="msg-text">{{ m.content }}</div>
+      {% endif %}
+    {% endif %}
+
+    <div class="msg-meta">
+      {% if m.edited_at and not m.is_deleted %}<span class="msg-edited">{{ 'معدّل' if rtl else 'edited' }}</span>{% endif %}
+      <span class="msg-time">{{ m.time_label }}</span>
+      {% if is_mine and not m.is_deleted %}
+        <span class="msg-tick">
+          {% if m.is_read %}<i class="fas fa-check-double" style="color:#53bdeb"></i>
+          {% else %}<i class="fas fa-check-double"></i>{% endif %}
+        </span>
+      {% endif %}
+    </div>
+
+    {% if m.reactions %}
+    <div class="msg-reactions">
+      {% for emoji, users in m.reactions.items() %}
+        <span class="reaction-chip" data-emoji="{{ emoji }}">{{ emoji }} <small>{{ users|length }}</small></span>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="msg-actions">
+      <button class="msg-action-btn" title="{{ 'تفاعل' if rtl else 'React' }}" onclick="ChatApp.showReactionPicker({{ m.id }}, this)"><i class="far fa-face-smile"></i></button>
+      <button class="msg-action-btn" title="{{ 'رد' if rtl else 'Reply' }}" onclick="ChatApp.startReply({{ m.id }})"><i class="fas fa-reply"></i></button>
+      <button class="msg-action-btn" title="{{ 'تثبيت' if rtl else 'Pin' }}" onclick="ChatApp.togglePin({{ m.id }})"><i class="fas fa-thumbtack"></i></button>
+      {% if is_mine and not m.is_deleted %}
+      <div class="dropdown d-inline-block">
+        <button class="msg-action-btn" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-vertical"></i></button>
+        <ul class="dropdown-menu">
+          {% if m.message_type == 'text' %}
+          <li><button class="dropdown-item" onclick="ChatApp.editMessage({{ m.id }})"><i class="fas fa-pen me-2"></i>{{ 'تعديل' if rtl else 'Edit' }}</button></li>
+          {% endif %}
+          <li><button class="dropdown-item text-danger" onclick="ChatApp.deleteMessage({{ m.id }})"><i class="fas fa-trash me-2"></i>{{ 'حذف' if rtl else 'Delete' }}</button></li>
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>

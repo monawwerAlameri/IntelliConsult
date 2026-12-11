@@ -1,0 +1,120 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ 'التفاعلات المشبوهة' if rtl else 'Suspicious Activity' }} — ICMP Admin{% endblock %}
+{% block page_title %}{{ 'مراقبة التفاعلات المشبوهة والأمان' if rtl else 'Suspicious AI Activity' }}{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1"><i class="fas fa-shield-virus me-2 text-danger"></i>{{ 'مراقبة التفاعلات المشبوهة وأمان الذكاء' if rtl else 'Suspicious AI Activity Monitor' }}</h1>
+    <div class="subtitle text-muted">{{ 'رصد محاولات كسر الحماية (Jailbreak)، وحقن الأوامر (Prompt Injection)، والرسائل المشبوهة' if rtl else 'Monitor jailbreak attempts, prompt injection, and flagged prompts' }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('admin.ai_logs') }}" class="btn btn-soft">
+      <i class="fas fa-list me-1"></i>{{ 'كل سجلات الذكاء' if rtl else 'All AI Logs' }}
+    </a>
+    <a href="{{ url_for('admin.ai_settings') }}" class="btn btn-icmp">
+      <i class="fas fa-sliders-h me-1"></i>{{ 'إعدادات الذكاء' if rtl else 'AI Settings' }}
+    </a>
+  </div>
+</div>
+
+<!-- Metrics Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+      <div class="text-danger fs-3 mb-1"><i class="fas fa-flag"></i></div>
+      <div class="fs-4 fw-bold text-dark">{{ flagged_count }}</div>
+      <div class="text-muted small">{{ 'إجمالي التفاعلات المرصودة' if rtl else 'Flagged Incidents' }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+      <div class="text-warning fs-3 mb-1"><i class="fas fa-syringe"></i></div>
+      <div class="fs-4 fw-bold text-dark">{{ injection_count }}</div>
+      <div class="text-muted small">{{ 'محاولات حقن الأوامر' if rtl else 'Prompt Injections' }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+      <div class="text-primary fs-3 mb-1"><i class="fas fa-user-lock"></i></div>
+      <div class="fs-4 fw-bold text-dark">{{ unique_flagged_users }}</div>
+      <div class="text-muted small">{{ 'مستخدمون تحت المراقبة' if rtl else 'Monitored Users' }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Flagged Logs Table -->
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h5 class="fw-bold mb-0 text-dark"><i class="fas fa-exclamation-circle text-danger me-2"></i>{{ 'سجل التهديدات والرسائل المشبوهة' if rtl else 'Security Incidents & Flagged Logs' }}</h5>
+    <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill">{{ flagged_count }} {{ 'حادثة مسجلة' if rtl else 'Incidents' }}</span>
+  </div>
+
+  {% if logs %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>{{ 'المستخدم' if rtl else 'User' }}</th>
+          <th>{{ 'الرسالة المشبوهة' if rtl else 'Suspicious Prompt' }}</th>
+          <th>{{ 'سبب الرصد' if rtl else 'Flag Reason' }}</th>
+          <th>{{ 'النموذج' if rtl else 'Model' }}</th>
+          <th>{{ 'الوقت' if rtl else 'Timestamp' }}</th>
+          <th>{{ 'الإجراء' if rtl else 'Action' }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in logs %}
+        <tr>
+          <td><span class="badge bg-secondary font-monospace">#{{ l.id }}</span></td>
+          <td>
+            {% if l.user %}
+            <div class="fw-bold">{{ l.user.name }}</div>
+            <div class="small text-muted">{{ l.user.email }}</div>
+            {% else %}
+            <span class="text-muted">{{ 'زائر / غير مسجل' if rtl else 'Guest' }}</span>
+            {% endif %}
+          </td>
+          <td style="max-width: 320px;">
+            <div class="text-danger fw-semibold small mb-1" style="word-break: break-word;">{{ l.user_message }}</div>
+            {% if l.ai_response %}
+            <div class="text-muted small text-truncate" style="max-width: 300px;"><i class="fas fa-reply me-1"></i>{{ l.ai_response }}</div>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+              <i class="fas fa-shield-alt me-1"></i>{{ l.flag_reason or ('اشتباه أمني' if rtl else 'Security Warning') }}
+            </span>
+          </td>
+          <td><span class="badge bg-light text-dark font-monospace small">{{ l.model_used or 'AI' }}</span></td>
+          <td class="small text-muted">{{ l.created_at.strftime('%Y-%m-%d %H:%M') if l.created_at else 'N/A' }}</td>
+          <td>
+            <div class="d-flex gap-1">
+              {% if l.user_id %}
+              <a href="{{ url_for('admin.edit_user', user_id=l.user_id) }}" class="btn btn-xs btn-outline-secondary rounded-pill" title="{{ 'ملف المستخدم' if rtl else 'User Profile' }}">
+                <i class="fas fa-user"></i>
+              </a>
+              {% endif %}
+              <form method="POST" action="{{ url_for('admin.dismiss_ai_flag', log_id=l.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-xs btn-outline-success rounded-pill" title="{{ 'تجاهل ورفع التنبيه' if rtl else 'Dismiss Flag' }}">
+                  <i class="fas fa-check"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <div class="text-success mb-3" style="font-size: 3.5rem;"><i class="fas fa-shield-check"></i></div>
+    <h5 class="fw-bold">{{ 'النظام آمن تماماً!' if rtl else 'System is Fully Secure!' }}</h5>
+    <p class="text-muted">{{ 'لم يتم تسجيل أي تفاعلات مشبوهة أو محاولات اختراق أوامر حتى الآن.' if rtl else 'No suspicious prompt injections or security violations logged.' }}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

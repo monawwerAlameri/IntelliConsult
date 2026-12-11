@@ -1,0 +1,36 @@
+/* ===== ICMP Panel Stylesheet (Consultants & Management) ===== */
+
+.panel-wrapper {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+  position: relative;
+}
+
+.panel-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--bg-main, #f8fafc);
+  overflow-x: hidden;
+}
+
+.panel-content {
+  flex: 1;
+  padding: 24px;
+  max-width: 100%;
+}
+
+@media (max-width: 992px) {
+  .panel-main {
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+  }
+  .panel-content {
+    padding: 16px !important;
+  }
+}

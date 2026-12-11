@@ -1,0 +1,149 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ 'سجلات الذكاء الاصطناعي' if rtl else 'AI Logs' }} — ICMP Admin{% endblock %}
+{% block page_title %}{{ 'سجلات وتفاعلات الذكاء الاصطناعي' if rtl else 'AI Interaction Logs' }}{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+  <div>
+    <h1><i class="fas fa-robot text-icmp me-2"></i>{{ 'سجلات الذكاء الاصطناعي' if rtl else 'AI Logs' }}</h1>
+    <div class="subtitle">{{ 'مراقبة جميع التفاعلات، استهلاك التوكنز، ورصد محاولات الاختراق' if rtl else 'Monitor interactions, token usage, and threat detection' }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('admin.ai_logs') }}" class="btn btn-sm {{ 'btn-icmp' if not flagged_param else 'btn-soft' }}">
+      <i class="fas fa-list me-1"></i>{{ 'كل السجلات' if rtl else 'All Logs' }}
+    </a>
+    <a href="{{ url_for('admin.ai_logs', flagged='1') }}" class="btn btn-sm {{ 'btn-danger' if flagged_param == '1' else 'btn-soft' }}">
+      <i class="fas fa-flag me-1"></i>{{ 'تفاعلات مشبوهة فقط' if rtl else 'Flagged Only' }}
+    </a>
+  </div>
+</div>
+
+<div class="admin-stat-grid mb-4">
+  <div class="admin-stat-card">
+    <div class="icon-box info"><i class="fas fa-robot"></i></div>
+    <div class="stat-num">{{ '{:,}'.format(logs.total) }}</div>
+    <div class="stat-label">{{ 'إجمالي التفاعلات' if rtl else 'Total Interactions' }}</div>
+    <div class="stat-trend up"><i class="fas fa-history"></i> {{ 'سجلات محفوظة' if rtl else 'recorded' }}</div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="icon-box"><i class="fas fa-coins"></i></div>
+    <div class="stat-num">{{ '{:,}'.format(total_tokens) }}</div>
+    <div class="stat-label">{{ 'إجمالي التوكنز المستهلكة' if rtl else 'Total Tokens Used' }}</div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="icon-box danger"><i class="fas fa-flag"></i></div>
+    <div class="stat-num">{{ flagged }}</div>
+    <div class="stat-label">{{ 'تفاعلات مشبوهة تم صدها' if rtl else 'Blocked Threats' }}</div>
+    <div class="stat-trend down"><i class="fas fa-shield-alt"></i> {{ 'نظام الحماية فعال' if rtl else 'Guardrail active' }}</div>
+  </div>
+</div>
+
+<!-- Token Usage Breakdown Section (Target for #tokens) -->
+<div class="admin-card mb-4" id="tokens">
+  <div class="admin-card-header d-flex justify-content-between align-items-center">
+    <h5 class="admin-card-title mb-0">
+      <i class="fas fa-coins text-warning me-2"></i>{{ 'تحليل استهلاك التوكنز والموديلات' if rtl else 'Token & Model Breakdown' }}
+    </h5>
+    <span class="badge bg-primary-soft">{{ 'مباشر' if rtl else 'Live' }}</span>
+  </div>
+  <div class="admin-card-body p-3">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="p-3 rounded-3" style="background:var(--primary-soft)">
+          <div class="fw-bold fs-4 text-icmp">{{ '{:,}'.format(total_tokens) }}</div>
+          <div class="small fw-semibold mt-1">{{ 'إجمالي التوكنز' if rtl else 'Total Tokens' }}</div>
+          <small class="text-muted">{{ 'شامل الاستشارات والمساعد الذكي' if rtl else 'Triage & assistant' }}</small>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-3 rounded-3" style="background:#d1fae5">
+          <div class="fw-bold fs-4 text-success">${{ '{:0.3f}'.format((total_tokens|int) * 0.000002) }}</div>
+          <div class="small fw-semibold mt-1">{{ 'التكلفة التقديرية للاستهلاك' if rtl else 'Estimated Cost' }}</div>
+          <small class="text-muted">{{ 'تقدير تقريبي، راجع أسعار مزودك' if rtl else 'Rough estimate; check your provider’s prices' }}</small>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-3 rounded-3" style="background:#fef3c7">
+          <div class="fw-bold fs-4" style="color:#d97706">{{ ((total_tokens|int) // logs.total) if logs.total > 0 else 0 }}</div>
+          <div class="small fw-semibold mt-1">{{ 'متوسط التوكنز / التفاعل' if rtl else 'Avg Tokens / Interaction' }}</div>
+          <small class="text-muted">{{ 'معدل استهلاك اقتصادي ومحسن' if rtl else 'Optimized prompt context' }}</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-card">
+  {% if flagged_param == '1' %}
+  <div class="alert alert-danger d-flex align-items-center justify-content-between p-3 mb-3 m-3">
+    <div>
+      <i class="fas fa-shield-alt me-2 fs-5"></i>
+      <strong>{{ 'عرض التفاعلات المشبوهة فقط' if rtl else 'Showing Flagged Interactions Only' }}</strong>
+      <span class="small ms-2 opacity-75">({{ logs.total }} {{ 'محاولة مرصودة' if rtl else 'threats found' }})</span>
+    </div>
+    <a href="{{ url_for('admin.ai_logs') }}" class="btn btn-sm btn-outline-danger">{{ 'عرض الكل' if rtl else 'View All' }}</a>
+  </div>
+  {% endif %}
+
+  <div class="table-responsive">
+    <table class="table table-responsive-cards mb-0 align-middle small">
+      <thead>
+        <tr>
+          <th>{{ 'المستخدم' if rtl else 'User' }}</th>
+          <th>{{ 'النوع' if rtl else 'Type' }}</th>
+          <th>{{ 'الرسالة' if rtl else 'Message' }}</th>
+          <th>{{ 'الرد' if rtl else 'Response' }}</th>
+          <th>{{ 'التوكنز' if rtl else 'Tokens' }}</th>
+          <th>{{ 'الوقت' if rtl else 'Time' }}</th>
+          <th>{{ 'الحالة' if rtl else 'Status' }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs.items %}
+        <tr>
+          <td data-label="{{ 'المستخدم' if rtl else 'User' }}" class="fw-semibold">
+            {{ log.user.name if log.user else ('مجهول' if rtl else 'Anonymous') }}
+          </td>
+          <td data-label="{{ 'النوع' if rtl else 'Type' }}"><span class="badge bg-primary-soft">{{ log.interaction_type }}</span></td>
+          <td data-label="{{ 'الرسالة' if rtl else 'Message' }}" style="max-width:220px;overflow:hidden;text-overflow:ellipsis">
+            {{ log.user_message[:90] if log.user_message else '—' }}
+          </td>
+          <td data-label="{{ 'الرد' if rtl else 'Response' }}" style="max-width:220px;overflow:hidden;text-overflow:ellipsis">
+            {{ log.ai_response[:90] if log.ai_response else '—' }}
+          </td>
+          <td data-label="{{ 'التوكنز' if rtl else 'Tokens' }}">
+            <span class="badge bg-light text-dark">{{ log.tokens_used }}</span>
+          </td>
+          <td data-label="{{ 'الوقت' if rtl else 'Time' }}" class="text-muted">{{ log.created_at.strftime('%Y/%m/%d %H:%M') if log.created_at else '—' }}</td>
+          <td data-label="{{ 'الحالة' if rtl else 'Status' }}">
+            {% if log.is_flagged %}
+            <span class="badge bg-danger-soft" title="{{ log.flag_reason }}"><i class="fas fa-flag me-1"></i>{{ 'مشبوه' if rtl else 'Flagged' }}</span>
+            {% else %}
+            <span class="badge bg-success-soft"><i class="fas fa-check me-1"></i>{{ 'طبيعي' if rtl else 'OK' }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-5">
+            <i class="fas fa-robot fa-2x mb-2 d-block opacity-50"></i>
+            {{ 'لا توجد سجلات مطابقة' if rtl else 'No logs found' }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if logs.pages > 1 %}
+  <div class="p-3 d-flex justify-content-center gap-1 flex-wrap">
+    {% for p in logs.iter_pages() %}
+      {% if p %}
+      <a href="{{ url_for('admin.ai_logs', page=p, flagged=flagged_param) }}"
+         class="btn btn-sm {{ 'btn-icmp' if p == logs.page else 'btn-soft' }}">{{ p }}</a>
+      {% else %}<span class="text-muted px-1">…</span>{% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

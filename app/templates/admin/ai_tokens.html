@@ -1,0 +1,105 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ 'استهلاك التوكنز' if rtl else 'Token Usage Analytics' }} — ICMP Admin{% endblock %}
+{% block page_title %}{{ 'تحليلات استهلاك توكنز الذكاء الاصطناعي' if rtl else 'AI Token Analytics' }}{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1"><i class="fas fa-coins me-2 text-warning"></i>{{ 'استهلاك وتكلفة التوكنز (Tokens Analytics)' if rtl else 'AI Token Usage & Cost Analytics' }}</h1>
+    <div class="subtitle text-muted">{{ 'تتبع تفصيلي لمعدلات استهلاك الرموز، التكاليف التقديرية، وتوزيع الاستخدام حسب النماذج' if rtl else 'Detailed breakdown of token consumption, estimated costs, and model usage' }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('admin.ai_settings') }}" class="btn btn-icmp">
+      <i class="fas fa-sliders-h me-1"></i>{{ 'إعدادات النماذج' if rtl else 'Model Settings' }}
+    </a>
+  </div>
+</div>
+
+<!-- Token Stats Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+      <div class="text-icmp fs-3 mb-1"><i class="fas fa-microchip"></i></div>
+      <div class="fs-4 fw-bold text-dark">{{ '{:,}'.format(total_tokens) }}</div>
+      <div class="text-muted small">{{ 'إجمالي التوكنز المستهلكة' if rtl else 'Total Tokens Consumed' }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+      <div class="text-success fs-3 mb-1"><i class="fas fa-dollar-sign"></i></div>
+      <div class="fs-4 fw-bold text-dark">${{ '%.4f'|format(total_cost_usd) }}</div>
+      <div class="text-muted small">{{ 'التكلفة التقديرية (USD)' if rtl else 'Estimated Cost (USD)' }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+      <div class="text-info fs-3 mb-1"><i class="fas fa-chart-pie"></i></div>
+      <div class="fs-4 fw-bold text-dark">{{ '{:,}'.format(avg_tokens_per_call) }}</div>
+      <div class="text-muted small">{{ 'متوسط التوكنز لكل تفاعل' if rtl else 'Avg Tokens / Interaction' }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+      <div class="text-warning fs-3 mb-1"><i class="fas fa-bolt"></i></div>
+      <div class="fs-4 fw-bold text-dark">{{ active_models_count }}</div>
+      <div class="text-muted small">{{ 'النماذج المستخدمة' if rtl else 'Active Models Used' }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Model Breakdown -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+      <h5 class="fw-bold mb-3 text-dark"><i class="fas fa-cubes me-2 text-icmp"></i>{{ 'توزيع الاستهلاك حسب النماذج' if rtl else 'Consumption by Model' }}</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>{{ 'النموذج' if rtl else 'Model' }}</th>
+              <th>{{ 'العمليات' if rtl else 'Calls' }}</th>
+              <th>{{ 'التوكنز' if rtl else 'Tokens' }}</th>
+              <th>{{ 'التكلفة التقديرية' if rtl else 'Est. Cost' }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in model_breakdown %}
+            <tr>
+              <td><span class="badge bg-light text-dark font-monospace">{{ m.model }}</span></td>
+              <td>{{ m.calls }}</td>
+              <td class="fw-bold">{{ '{:,}'.format(m.tokens) }}</td>
+              <td class="text-success small">${{ '%.4f'|format(m.cost) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="text-center text-muted py-3">{{ 'لا توجد بيانات استهلاك مسجلة حتى الآن' if rtl else 'No consumption data recorded yet' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quota & Performance Monitor -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+      <h5 class="fw-bold mb-3 text-dark"><i class="fas fa-tachometer-alt me-2 text-icmp"></i>{{ 'زمن الاستجابة' if rtl else 'Latency' }}</h5>
+      
+      <div class="p-3 bg-light rounded-3 mb-3 small">
+        <div class="d-flex justify-content-between ">
+          <span class="text-muted">{{ 'متوسط زمن الاستجابة (Latency):' if rtl else 'Avg Response Time:' }}</span>
+          <strong class="text-dark">{{ avg_latency }} ms</strong>
+        </div>
+        </div>
+      </div>
+
+      <div class="d-grid mt-auto">
+        <a href="{{ url_for('admin.ai_settings') }}" class="btn btn-outline-icmp rounded-pill">
+          <i class="fas fa-sliders-h me-1"></i>{{ 'تغيير النموذج النشط أو الحصص' if rtl else 'Change Active Model or Quota' }}
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

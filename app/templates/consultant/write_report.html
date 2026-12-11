@@ -1,0 +1,49 @@
+{% extends 'consultant/base_consultant.html' %}
+{% block title %}كتابة التقرير — ICMP{% endblock %}
+{% block content %}
+<div style="max-width:800px;margin:0 auto">
+  <div class="page-header mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <div class="page-icon bg-primary-soft"><i class="fas fa-file-alt text-primary fa-lg"></i></div>
+      <div>
+        <h2 class="mb-0 fw-bold">كتابة تقرير الاستشارة</h2>
+        <p class="text-muted mb-0">{{ consultation.title }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="card icmp-card">
+    <div class="card-body p-4">
+      <div class="alert alert-info small mb-4">
+        <i class="fas fa-info-circle me-1"></i>
+        عند الحفظ يُحوَّل التقرير إلى PDF ويُرسل تلقائياً إلى بريد العميل.
+      </div>
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">{{ form.title.label.text }} <span class="text-danger">*</span></label>
+          {{ form.title(class="form-control", placeholder="عنوان واضح ومختصر للتقرير") }}
+          {% for e in form.title.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">{{ form.summary.label.text }} <span class="text-danger">*</span></label>
+          {{ form.summary(class="form-control", rows=6, placeholder="ملخص شامل لما تمت مناقشته في الجلسة...") }}
+          {% for e in form.summary.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">{{ form.recommendations.label.text }}</label>
+          {{ form.recommendations(class="form-control", rows=4, placeholder="توصياتك المهنية للعميل...") }}
+          {% for e in form.recommendations.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold">{{ form.next_steps.label.text }}</label>
+          {{ form.next_steps(class="form-control", rows=3, placeholder="الخطوات العملية المقترحة...") }}
+          {% for e in form.next_steps.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+        </div>
+        <button type="submit" class="btn btn-icmp btn-lg w-100">
+          <i class="fas fa-file-pdf me-2"></i>{{ form.submit.label.text }}
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

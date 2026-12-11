@@ -1,0 +1,117 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ 'تصدير التقارير' if rtl else 'Export Center' }} — ICMP Admin{% endblock %}
+{% block page_title %}{{ 'مركز تصدير التقارير والبيانات' if rtl else 'Data & Reports Export Center' }}{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1"><i class="fas fa-file-export me-2 text-icmp"></i>{{ 'مركز تصدير التقارير والمستندات' if rtl else 'Reports & Document Export Center' }}</h1>
+    <div class="subtitle text-muted">{{ 'تصدير بيانات المنصة والتقارير الاستشارية بصيغ متعددة (PDF, CSV, JSON) بنقرة زر واحدة' if rtl else 'Export platform data, reports, and financial statements in PDF, CSV, and JSON' }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('admin.reports') }}" class="btn btn-soft">
+      <i class="fas fa-file-alt me-1"></i>{{ 'عرض كل التقارير' if rtl else 'All Reports' }}
+    </a>
+  </div>
+</div>
+
+<!-- Export Options Grid -->
+<div class="row g-4 mb-4">
+  <!-- 1. Consultation Reports PDF & CSV -->
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 position-relative">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="rounded-3 p-3 bg-danger bg-opacity-10 text-danger fs-3">
+          <i class="fas fa-file-pdf"></i>
+        </div>
+        <div>
+          <h5 class="fw-bold mb-0">{{ 'تقارير الجلسات الاستشارية' if rtl else 'Consultation Reports' }}</h5>
+          <small class="text-muted">{{ 'ملخصات الجلسات، التوصيات، والتقارير المعتمدة' if rtl else 'Session summaries and certified recommendations' }}</small>
+        </div>
+      </div>
+      <p class="small text-secondary mb-4">{{ 'قم بتصدير ملخص شامل لجميع التقارير الاستشارية الصادرة من المستشارين للعملاء مع بيانات الاعتماد والتاريخ.' if rtl else 'Export complete digest of all consultation reports issued by experts.' }}</p>
+      
+      <div class="d-flex gap-2 mt-auto">
+        <a href="{{ url_for('admin.export_data', data_type='reports', format='pdf') }}" class="btn btn-icmp rounded-pill px-3 flex-grow-1">
+          <i class="fas fa-file-pdf me-1"></i>{{ 'تحميل بصيغة PDF' if rtl else 'Download PDF' }}
+        </a>
+        <a href="{{ url_for('admin.export_data', data_type='reports', format='csv') }}" class="btn btn-outline-secondary rounded-pill px-3">
+          <i class="fas fa-file-csv me-1"></i>CSV
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Financial & Revenue Statement -->
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 position-relative">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="rounded-3 p-3 bg-success bg-opacity-10 text-success fs-3">
+          <i class="fas fa-file-invoice-dollar"></i>
+        </div>
+        <div>
+          <h5 class="fw-bold mb-0">{{ 'البيان المالي والتحصيلات' if rtl else 'Financial & Revenue Statement' }}</h5>
+          <small class="text-muted">{{ 'سجل الفواتير، العمولات، ومستحقات المستشارين' if rtl else 'Invoices, commissions, and revenue summary' }}</small>
+        </div>
+      </div>
+      <p class="small text-secondary mb-4">{{ 'تقرير محاسبي مفصل يتضمن جميع المدفوعات المسجلة، الرسوم المحصلة، وصافي أرباح المنصة بنمط تدقيق مالي.' if rtl else 'Detailed accounting statement with transactions and net profit breakdown.' }}</p>
+      
+      <div class="d-flex gap-2 mt-auto">
+        <a href="{{ url_for('admin.export_data', data_type='financial', format='pdf') }}" class="btn btn-success rounded-pill px-3 flex-grow-1">
+          <i class="fas fa-file-pdf me-1"></i>{{ 'كشف حساب PDF' if rtl else 'Statement PDF' }}
+        </a>
+        <a href="{{ url_for('admin.export_data', data_type='financial', format='csv') }}" class="btn btn-outline-secondary rounded-pill px-3">
+          <i class="fas fa-file-csv me-1"></i>CSV
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Users Registry -->
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 position-relative">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="rounded-3 p-3 bg-primary bg-opacity-10 text-primary fs-3">
+          <i class="fas fa-users"></i>
+        </div>
+        <div>
+          <h5 class="fw-bold mb-0">{{ 'سجل المستخدمين والمستشارين' if rtl else 'Users & Consultants Registry' }}</h5>
+          <small class="text-muted">{{ 'بيانات الحسابات، الأدوار، وبيانات التواصل' if rtl else 'Account profiles, roles, and contacts' }}</small>
+        </div>
+      </div>
+      <p class="small text-secondary mb-4">{{ 'تصدير جدول المستخدمين بالكامل يشمل العملاء والمستشارين والإداريين مع حالات التفعيل والاعتماد.' if rtl else 'Export all registered users, consultants, and statuses.' }}</p>
+      
+      <div class="d-flex gap-2 mt-auto">
+        <a href="{{ url_for('admin.export_data', data_type='users', format='csv') }}" class="btn btn-outline-primary rounded-pill px-3 flex-grow-1">
+          <i class="fas fa-file-csv me-1"></i>{{ 'تصدير كملف CSV' if rtl else 'Export CSV' }}
+        </a>
+        <a href="{{ url_for('admin.export_data', data_type='users', format='json') }}" class="btn btn-outline-secondary rounded-pill px-3">
+          <i class="fas fa-code me-1"></i>JSON
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. AI Usage & Security Audit -->
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 position-relative">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="rounded-3 p-3 bg-warning bg-opacity-10 text-warning fs-3">
+          <i class="fas fa-robot"></i>
+        </div>
+        <div>
+          <h5 class="fw-bold mb-0">{{ 'سجلات الذكاء الاصطناعي والأمان' if rtl else 'AI & Safety Audit Logs' }}</h5>
+          <small class="text-muted">{{ 'تاريخ المحادثات، التوكنز، والحوادث المرصودة' if rtl else 'Interaction logs, tokens, and flagged incidents' }}</small>
+        </div>
+      </div>
+      <p class="small text-secondary mb-4">{{ 'تصدير كامل لسجلات تفاعلات الذكاء الاصطناعي مع قياسات سرعة الاستجابة، والتنبيهات الأمنية.' if rtl else 'Complete export of AI interaction records, tokens, and safety alerts.' }}</p>
+      
+      <div class="d-flex gap-2 mt-auto">
+        <a href="{{ url_for('admin.export_data', data_type='ai_logs', format='csv') }}" class="btn btn-outline-warning rounded-pill px-3 flex-grow-1 text-dark">
+          <i class="fas fa-file-csv me-1"></i>{{ 'تصدير سجلات الذكاء CSV' if rtl else 'Export AI Logs CSV' }}
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

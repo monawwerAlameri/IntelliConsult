@@ -1,0 +1,18 @@
+# ICMP - Intelligent Consultation Management Platform
+# Works with Python 3.10 - 3.14 (version ranges so pip picks wheels that exist for your Python)
+
+Flask>=3.0.3,<4
+Werkzeug>=3.0.6,<4
+Flask-Login>=0.6.3,<0.7
+Flask-WTF>=1.2.1,<2
+WTForms>=3.1.2,<4
+email-validator>=2.1.1,<3
+Flask-SQLAlchemy>=3.1.1,<4
+SQLAlchemy>=2.0.44,<3
+Flask-Migrate>=4.0.5,<5
+Flask-Babel>=4.0.0,<5
+PyMySQL>=1.1.1,<2
+python-dotenv>=1.0.1,<2
+reportlab>=4.2.5,<5
+Pillow>=11.3.0
+gunicorn>=22.0.0; sys_platform != "win32"

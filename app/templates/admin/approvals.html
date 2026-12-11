@@ -1,0 +1,180 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ 'إدارة الموافقات' if rtl else 'Approvals Management' }} — ICMP Admin{% endblock %}
+{% block page_title %}{{ 'طلبات وموافقات المستشارين' if rtl else 'Consultant Approvals' }}{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1"><i class="fas fa-user-check me-2 text-icmp"></i>{{ 'إدارة طلبات الانضمام والموافقات' if rtl else 'Join Requests & Approvals' }}</h1>
+    <div class="subtitle text-muted">{{ 'مراجعة واعتماد حسابات المستشارين الجدد وتدقيق مؤهلاتهم المهنية' if rtl else 'Review and approve new consultant accounts and verify qualifications' }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('admin.users', role='consultant') }}" class="btn btn-soft">
+      <i class="fas fa-user-tie me-1"></i>{{ 'قائمة المستشارين' if rtl else 'Consultants List' }}
+    </a>
+  </div>
+</div>
+
+<!-- Stats Overview -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="admin-stat-card border-0 shadow-sm p-3 rounded-4 bg-white d-flex align-items-center gap-3">
+      <div class="icon-box warn d-flex align-items-center justify-content-center rounded-3" style="width:50px;height:50px;background:rgba(245,158,11,0.12);color:#f59e0b;font-size:1.4rem;">
+        <i class="fas fa-hourglass-half"></i>
+      </div>
+      <div>
+        <div class="stat-num fs-4 fw-bold text-dark">{{ pending_count }}</div>
+        <div class="stat-label text-muted small">{{ 'طلبات بانتظار الاعتماد' if rtl else 'Pending Approvals' }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="admin-stat-card border-0 shadow-sm p-3 rounded-4 bg-white d-flex align-items-center gap-3">
+      <div class="icon-box success d-flex align-items-center justify-content-center rounded-3" style="width:50px;height:50px;background:rgba(16,185,129,0.12);color:#10b981;font-size:1.4rem;">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div>
+        <div class="stat-num fs-4 fw-bold text-dark">{{ approved_count }}</div>
+        <div class="stat-label text-muted small">{{ 'مستشارون معتمدون' if rtl else 'Approved Consultants' }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="admin-stat-card border-0 shadow-sm p-3 rounded-4 bg-white d-flex align-items-center gap-3">
+      <div class="icon-box info d-flex align-items-center justify-content-center rounded-3" style="width:50px;height:50px;background:rgba(99,102,241,0.12);color:#6366f1;font-size:1.4rem;">
+        <i class="fas fa-users-cog"></i>
+      </div>
+      <div>
+        <div class="stat-num fs-4 fw-bold text-dark">{{ pending_count + approved_count }}</div>
+        <div class="stat-label text-muted small">{{ 'إجمالي المستشارين المسجلين' if rtl else 'Total Registered Consultants' }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabs Filter -->
+<div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+  <div class="btn-group shadow-sm rounded-pill p-1 bg-white border" role="group">
+    <a href="{{ url_for('admin.approvals', status='pending') }}" class="btn btn-sm rounded-pill px-3 fw-semibold {% if current_status == 'pending' %}btn-icmp{% else %}btn-light text-muted{% endif %}">
+      <i class="fas fa-clock me-1"></i>{{ 'قيد المراجعة' if rtl else 'Pending' }} ({{ pending_count }})
+    </a>
+    <a href="{{ url_for('admin.approvals', status='approved') }}" class="btn btn-sm rounded-pill px-3 fw-semibold {% if current_status == 'approved' %}btn-icmp{% else %}btn-light text-muted{% endif %}">
+      <i class="fas fa-check-double me-1"></i>{{ 'المعتمدون' if rtl else 'Approved' }} ({{ approved_count }})
+    </a>
+    <a href="{{ url_for('admin.approvals', status='all') }}" class="btn btn-sm rounded-pill px-3 fw-semibold {% if current_status == 'all' %}btn-icmp{% else %}btn-light text-muted{% endif %}">
+      <i class="fas fa-layer-group me-1"></i>{{ 'الكل' if rtl else 'All' }}
+    </a>
+  </div>
+</div>
+
+<!-- Approvals Grid / Table -->
+{% if consultants %}
+<div class="row g-4">
+  {% for u in consultants %}
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm rounded-4 h-100 p-4 bg-white position-relative hover-shadow transition">
+      <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="avatar-lg rounded-circle d-flex align-items-center justify-content-center fw-bold text-white shadow-sm" style="width:56px;height:56px;background:linear-gradient(135deg, var(--icmp-primary, #6366f1), var(--icmp-accent, #ec4899));font-size:1.3rem;">
+            {{ u.name[:2]|upper }}
+          </div>
+          <div>
+            <h5 class="mb-0 fw-bold text-dark">{{ u.name }}</h5>
+            <div class="text-muted small"><i class="far fa-envelope me-1"></i>{{ u.email }}</div>
+            {% if u.phone %}
+            <div class="text-muted small"><i class="fas fa-phone-alt me-1"></i>{{ u.phone }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div>
+          {% if u.is_approved %}
+          <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+            <i class="fas fa-check me-1"></i>{{ 'معتمد' if rtl else 'Approved' }}
+          </span>
+          {% else %}
+          <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 rounded-pill">
+            <i class="fas fa-hourglass-half me-1"></i>{{ 'بانتظار الموافقة' if rtl else 'Pending Review' }}
+          </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Consultant Profile Details -->
+      {% set prof = u.consultant_profile %}
+      <div class="bg-light p-3 rounded-3 mb-3 small">
+        <div class="row g-2">
+          <div class="col-6">
+            <span class="text-muted">{{ 'التخصص:' if rtl else 'Specialty:' }}</span>
+            <strong class="text-dark d-block">{{ prof.specialty if prof and prof.specialty else ('غير محدد' if rtl else 'Not specified') }}</strong>
+          </div>
+          <div class="col-6">
+            <span class="text-muted">{{ 'سعر الساعة:' if rtl else 'Hourly Rate:' }}</span>
+            <strong class="text-icmp d-block">{{ prof.hourly_rate if prof and prof.hourly_rate else 0 }} {{ 'ر.س' if rtl else 'SAR' }}</strong>
+          </div>
+          <div class="col-6">
+            <span class="text-muted">{{ 'الخبرة:' if rtl else 'Experience:' }}</span>
+            <strong class="text-dark d-block">{{ prof.years_experience if prof and prof.years_experience else 0 }} {{ 'سنوات' if rtl else 'years' }}</strong>
+          </div>
+          <div class="col-6">
+            <span class="text-muted">{{ 'تاريخ التسجيل:' if rtl else 'Registered on:' }}</span>
+            <strong class="text-dark d-block">{{ u.created_at.strftime('%Y-%m-%d') if u.created_at else 'N/A' }}</strong>
+          </div>
+          {% if prof and prof.bio %}
+          <div class="col-12 mt-2 pt-2 border-top">
+            <span class="text-muted">{{ 'النبذة المهنية:' if rtl else 'Bio:' }}</span>
+            <p class="text-secondary mb-0 mt-1" style="line-height:1.5;">{{ prof.bio }}</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="d-flex align-items-center justify-content-between pt-2 border-top gap-2 mt-auto">
+        <a href="{{ url_for('admin.edit_user', user_id=u.id) }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+          <i class="fas fa-user-edit me-1"></i>{{ 'تعديل الملف' if rtl else 'Edit' }}
+        </a>
+
+        <div class="d-flex gap-2">
+          {% if not u.is_approved %}
+          <form method="POST" action="{{ url_for('admin.handle_approval', user_id=u.id, action='approve') }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 fw-bold">
+              <i class="fas fa-check me-1"></i>{{ 'قبول واعتماد' if rtl else 'Approve' }}
+            </button>
+          </form>
+          <form method="POST" action="{{ url_for('admin.handle_approval', user_id=u.id, action='reject') }}" class="d-inline" onsubmit="return confirm('{{ 'هل أنت متأكد من رفض هذا الطلب؟' if rtl else 'Are you sure you want to reject this request?' }}');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+              <i class="fas fa-times me-1"></i>{{ 'رفض' if rtl else 'Reject' }}
+            </button>
+          </form>
+          {% else %}
+          <form method="POST" action="{{ url_for('admin.handle_approval', user_id=u.id, action='reject') }}" class="d-inline" onsubmit="return confirm('{{ 'هل تريد إلغاء اعتماد هذا المستشار وتحويله للمعلق؟' if rtl else 'Revoke approval for this consultant?' }}');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-warning rounded-pill px-3">
+              <i class="fas fa-undo me-1"></i>{{ 'إلغاء الاعتماد' if rtl else 'Revoke Approval' }}
+            </button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white my-4">
+  <div class="mb-3 text-success" style="font-size:3.5rem;">
+    <i class="fas fa-clipboard-check"></i>
+  </div>
+  <h4 class="fw-bold mb-2">{{ 'لا توجد طلبات معلقة حالياً' if rtl else 'No Pending Approvals' }}</h4>
+  <p class="text-muted mb-4">{{ 'جميع طلبات المستشارين تمت مراجعتها واعتمادها بنجاح' if rtl else 'All consultant registration requests have been reviewed and approved.' }}</p>
+  <div>
+    <a href="{{ url_for('admin.users', role='consultant') }}" class="btn btn-icmp rounded-pill px-4">
+      <i class="fas fa-users me-1"></i>{{ 'عرض قائمة كل المستشارين' if rtl else 'View All Consultants' }}
+    </a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

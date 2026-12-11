@@ -1,0 +1,62 @@
+{% extends 'consultant/base_consultant.html' %}
+{% block title %}الاستشارات — المستشار{% endblock %}
+{% block content %}
+<div class="page-header mb-4">
+  <div class="d-flex align-items-center gap-3">
+    <div class="page-icon bg-primary-soft"><i class="fas fa-comments text-primary fa-lg"></i></div>
+    <div><h2 class="mb-0 fw-bold">الاستشارات المسندة إليّ</h2></div>
+  </div>
+</div>
+<div class="card icmp-card">
+  <div class="card-body p-0">
+    {% if items.items %}
+    <div class="table-responsive">
+      <table class="table table-hover table-responsive-cards mb-0 align-middle">
+        <thead class="table-light">
+          <tr><th>العنوان</th><th>العميل</th><th>الحالة</th><th>التاريخ</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for c in items.items %}
+          <tr>
+            <td data-label="العنوان" class="fw-semibold">{{ c.title[:45] }}</td>
+            <td data-label="العميل">{{ c.client.name }}</td>
+            <td data-label="الحالة"><span class="badge status-badge status-{{ c.status }}">{{ c.status_label }}</span></td>
+            <td data-label="التاريخ" class="text-muted small">{{ c.created_at.strftime('%Y/%m/%d') }}</td>
+            <td data-label="التقرير">
+              <div class="d-flex gap-1 flex-wrap align-items-center">
+              {% if c.status != 'cancelled' %}
+              <a href="{{ url_for('consultant.write_report', consultation_id=c.id) }}" class="btn btn-sm btn-outline-primary">
+                <i class="fas fa-file-alt me-1"></i>{{ 'تعديل التقرير' if c.report else 'كتابة تقرير' }}</a>
+              {% endif %}
+              {% if c.report %}
+              <a href="{{ url_for('consultant.generate_pdf', report_id=c.report.id) }}" class="btn btn-sm btn-icmp"><i class="fas fa-download me-1"></i>PDF</a>
+              <form method="POST" action="{{ url_for('consultant.send_report', report_id=c.report.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-paper-plane me-1"></i>{{ 'إعادة الإرسال' if c.report.is_sent_to_client else 'إرسال' }}</button>
+              </form>
+              <span class="badge {{ 'bg-success' if c.report.is_sent_to_client else 'bg-warning text-dark' }}">{{ 'أُرسل للعميل' if c.report.is_sent_to_client else 'لم يُرسل' }}</span>
+              {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if items.pages > 1 %}
+    <div class="p-3 d-flex justify-content-center gap-1 flex-wrap">
+      {% for p in items.iter_pages() %}
+        {% if p %}<a href="{{ url_for('consultant.consultations', page=p) }}" class="btn btn-sm {{ 'btn-icmp' if p == items.page else 'btn-outline-secondary' }}">{{ p }}</a>
+        {% else %}<span>…</span>{% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state py-5">
+      <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+      <h5 class="text-muted">لا توجد استشارات</h5>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

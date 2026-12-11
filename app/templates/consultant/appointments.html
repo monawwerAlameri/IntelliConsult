@@ -1,0 +1,70 @@
+{% extends 'consultant/base_consultant.html' %}
+{% block title %}مواعيدي — المستشار{% endblock %}
+{% block content %}
+<div class="page-header mb-4">
+  <div class="d-flex align-items-center gap-3">
+    <div class="page-icon bg-primary-soft"><i class="fas fa-calendar-alt text-primary fa-lg"></i></div>
+    <div><h2 class="mb-0 fw-bold">إدارة المواعيد</h2></div>
+  </div>
+</div>
+<div class="card icmp-card">
+  <div class="card-body p-0">
+    {% if appointments %}
+    <div class="table-responsive">
+      <table class="table table-hover table-responsive-cards mb-0 align-middle">
+        <thead class="table-light">
+          <tr><th>العميل</th><th>الموعد</th><th>المدة</th><th>الحالة</th><th>ملاحظات</th><th>الإجراءات</th></tr>
+        </thead>
+        <tbody>
+          {% for a in appointments %}
+          <tr>
+            <td data-label="العميل">
+              <div class="fw-semibold">{{ a.client.name }}</div>
+              <div class="text-muted small">{{ a.client.phone or '' }}</div>
+            </td>
+            <td data-label="الموعد">
+              <div>{{ a.scheduled_at.strftime('%Y/%m/%d') }}</div>
+              <div class="text-muted small">{{ a.scheduled_at.strftime('%H:%M') }}</div>
+            </td>
+            <td data-label="المدة">{{ a.duration_minutes }} دقيقة</td>
+            <td data-label="الحالة"><span class="badge status-badge status-{{ a.status }}">{{ a.status_label }}</span></td>
+            <td data-label="ملاحظات" class="text-muted small">{{ a.notes[:50] if a.notes else '—' }}</td>
+            <td data-label="الإجراءات">
+              <div class="d-flex gap-1 flex-wrap">
+              {% if a.status == 'pending' %}
+                <form method="POST" action="{{ url_for('consultant.appointment_action', appt_id=a.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="action" value="confirm">
+                  <button class="btn btn-sm btn-success" title="تأكيد"><i class="fas fa-check"></i></button>
+                </form>
+                <form method="POST" action="{{ url_for('consultant.appointment_action', appt_id=a.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="action" value="cancel">
+                  <button class="btn btn-sm btn-outline-danger" title="إلغاء"><i class="fas fa-times"></i></button>
+                </form>
+              {% elif a.status == 'confirmed' %}
+                <form method="POST" action="{{ url_for('consultant.appointment_action', appt_id=a.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="action" value="complete">
+                  <button class="btn btn-sm btn-primary">اكتملت الجلسة</button>
+                </form>
+              {% elif a.status == 'completed' and a.consultation %}
+                <a href="{{ url_for('consultant.write_report', consultation_id=a.consultation.id) }}"
+                   class="btn btn-sm btn-outline-primary"><i class="fas fa-file-alt me-1"></i>تقرير</a>
+              {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state py-5">
+      <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+      <h5 class="text-muted">لا توجد مواعيد</h5>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

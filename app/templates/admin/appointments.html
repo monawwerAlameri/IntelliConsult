@@ -1,0 +1,134 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ 'إدارة المواعيد' if rtl else 'Appointments Management' }} — ICMP Admin{% endblock %}
+{% block page_title %}{{ 'إدارة المواعيد والجلسات' if rtl else 'Appointments Management' }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1><i class="fas fa-calendar-alt me-2 text-icmp"></i>{{ 'إدارة المواعيد' if rtl else 'Appointments Management' }}</h1>
+    <div class="subtitle">{{ 'متابعة وإدارة جلسات الاستشارات المحجوزة وتأكيدها' if rtl else 'Track and manage scheduled consultation sessions' }}</div>
+  </div>
+</div>
+
+<!-- Stats Counter -->
+<div class="admin-stat-grid mb-4">
+  <div class="admin-stat-card">
+    <div class="icon-box info"><i class="fas fa-calendar"></i></div>
+    <div class="stat-num">{{ counts.total }}</div>
+    <div class="stat-label">{{ 'إجمالي المواعيد' if rtl else 'Total Appointments' }}</div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="icon-box warn"><i class="fas fa-hourglass-half"></i></div>
+    <div class="stat-num">{{ counts.pending }}</div>
+    <div class="stat-label">{{ 'بانتظار التأكيد' if rtl else 'Pending' }}</div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="icon-box success"><i class="fas fa-check-circle"></i></div>
+    <div class="stat-num">{{ counts.confirmed }}</div>
+    <div class="stat-label">{{ 'مؤكدة' if rtl else 'Confirmed' }}</div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="icon-box"><i class="fas fa-check-double"></i></div>
+    <div class="stat-num">{{ counts.completed }}</div>
+    <div class="stat-label">{{ 'مكتملة' if rtl else 'Completed' }}</div>
+  </div>
+</div>
+
+<div class="admin-card">
+  <!-- Filter tabs -->
+  <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+    {% for s, ar_lbl, en_lbl in [('', 'الكل', 'All'), ('pending', 'بانتظار التأكيد', 'Pending'), ('confirmed', 'مؤكد', 'Confirmed'), ('completed', 'مكتمل', 'Completed'), ('cancelled', 'ملغى', 'Cancelled')] %}
+    <a href="{{ url_for('admin.appointments', status=s) }}"
+       class="btn btn-sm {{ 'btn-icmp' if status == s else 'btn-soft' }}">
+      {{ ar_lbl if rtl else en_lbl }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>{{ 'العميل' if rtl else 'Client' }}</th>
+          <th>{{ 'المستشار' if rtl else 'Consultant' }}</th>
+          <th>{{ 'الموعد' if rtl else 'Date & Time' }}</th>
+          <th>{{ 'المدة' if rtl else 'Duration' }}</th>
+          <th>{{ 'الحالة' if rtl else 'Status' }}</th>
+          <th>{{ 'ملاحظات' if rtl else 'Notes' }}</th>
+          <th>{{ 'إجراءات' if rtl else 'Actions' }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for appt in appointments.items %}
+        <tr>
+          <td><span class="fw-bold">#{{ appt.id }}</span></td>
+          <td>
+            <div class="fw-semibold">{{ appt.client.name if appt.client else '—' }}</div>
+            <small class="text-muted">{{ appt.client.email if appt.client else '' }}</small>
+          </td>
+          <td>
+            <div class="fw-semibold text-icmp">{{ appt.consultant.name if appt.consultant else '—' }}</div>
+            <small class="text-muted">{{ appt.consultant.specialty if appt.consultant else '' }}</small>
+          </td>
+          <td>
+            <div class="fw-bold">{{ appt.scheduled_at.strftime('%Y/%m/%d') }}</div>
+            <small class="text-muted"><i class="far fa-clock me-1"></i>{{ appt.scheduled_at.strftime('%H:%M') }}</small>
+          </td>
+          <td><span class="badge bg-light text-dark">{{ appt.duration_minutes }} {{ 'دقيقة' if rtl else 'min' }}</span></td>
+          <td>
+            <span class="badge status-badge status-{{ appt.status }}">
+              {{ appt.status_label }}
+            </span>
+          </td>
+          <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis" class="small text-muted">
+            {{ appt.notes or '—' }}
+          </td>
+          <td>
+            <div class="d-flex gap-1 flex-wrap">
+              {% if appt.status == 'pending' %}
+              <form method="POST" action="{{ url_for('admin.appointment_action', appt_id=appt.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="confirm">
+                <button class="btn btn-sm btn-outline-success" title="{{ 'تأكيد' if rtl else 'Confirm' }}"><i class="fas fa-check"></i></button>
+              </form>
+              {% endif %}
+              {% if appt.status in ['pending', 'confirmed'] %}
+              <form method="POST" action="{{ url_for('admin.appointment_action', appt_id=appt.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="complete">
+                <button class="btn btn-sm btn-outline-primary" title="{{ 'اكتمال' if rtl else 'Complete' }}"><i class="fas fa-check-double"></i></button>
+              </form>
+              <form method="POST" action="{{ url_for('admin.appointment_action', appt_id=appt.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="cancel">
+                <button class="btn btn-sm btn-outline-danger" title="{{ 'إلغاء' if rtl else 'Cancel' }}"><i class="fas fa-times"></i></button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="text-center text-muted py-5">
+            <i class="fas fa-calendar-times fa-2x mb-3 d-block opacity-50"></i>
+            {{ 'لا توجد مواعيد تطابق الفلتر' if rtl else 'No appointments match the criteria' }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if appointments.pages > 1 %}
+  <div class="p-3 d-flex justify-content-center gap-1 flex-wrap">
+    {% for p in appointments.iter_pages() %}
+      {% if p %}
+      <a href="{{ url_for('admin.appointments', page=p, status=status) }}"
+         class="btn btn-sm {{ 'btn-icmp' if p == appointments.page else 'btn-soft' }}">{{ p }}</a>
+      {% else %}<span class="text-muted px-1">…</span>{% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

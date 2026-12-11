@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'إنشاء حساب' if rtl else 'Sign Up' }} — ICMP{% endblock %}
+{% block navbar %}{% endblock %}
+{% block main_class %}auth-page{% endblock %}
+{% block content %}
+<div class="auth-side">
+  <div class="auth-side-content">
+    <div class="d-inline-flex align-items-center justify-content-center mb-4 rounded-3" style="width:72px;height:72px;background:rgba(255,255,255,.2);backdrop-filter:blur(10px);font-size:1.8rem">
+      <i class="fas fa-user-plus"></i>
+    </div>
+    <h2>{{ 'انضم إلى ICMP اليوم' if rtl else 'Join ICMP Today' }}</h2>
+    <p>{{ 'احصل على استشارات احترافية فورية من خبراء معتمدين في مختلف المجالات.' if rtl else 'Get instant professional consultations from certified experts.' }}</p>
+    <ul class="auth-side-features">
+      <li><i class="fas fa-gift"></i> {{ 'تسجيل مجاني تماماً' if rtl else 'Completely free signup' }}</li>
+      <li><i class="fas fa-bolt"></i> {{ 'تقييم ذكي فوري لحالتك' if rtl else 'Instant smart triage' }}</li>
+      <li><i class="fas fa-headset"></i> {{ 'دعم 24/7' if rtl else '24/7 support' }}</li>
+    </ul>
+  </div>
+</div>
+
+<div class="auth-form-wrap">
+  <div class="auth-form">
+    <a href="{{ url_for('root') }}" class="auth-back-btn">
+      <i class="fas fa-{{ 'arrow-right' if rtl else 'arrow-left' }}"></i>
+      <span>{{ 'العودة للرئيسية' if rtl else 'Back to Home' }}</span>
+    </a>
+    <h2 class="auth-title">{{ 'حساب جديد' if rtl else 'New Account' }}</h2>
+    <p class="auth-subtitle">{{ 'انضم كعميل في منصة ICMP في دقيقة واحدة' if rtl else 'Join as a client in just one minute' }}</p>
+
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        <label class="form-label">{{ form.name.label.text }}</label>
+        {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), placeholder=('الاسم الكامل' if rtl else 'Full name')) }}
+        {% for e in form.name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        <label class="form-label">{{ form.email.label.text }}</label>
+        {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="example@email.com") }}
+        {% for e in form.email.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        <label class="form-label">{{ form.phone.label.text }}</label>
+        {{ form.phone(class="form-control" + (" is-invalid" if form.phone.errors else ""), placeholder="+966500000000") }}
+        {% for e in form.phone.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">{{ form.password.label.text }}</label>
+          {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="••••••••") }}
+          {% for e in form.password.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ form.password2.label.text }}</label>
+          {{ form.password2(class="form-control" + (" is-invalid" if form.password2.errors else ""), placeholder="••••••••") }}
+          {% for e in form.password2.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-icmp w-100 py-2 mt-4">
+        <i class="fas fa-rocket me-2"></i>{{ 'إنشاء الحساب' if rtl else 'Create Account' }}
+      </button>
+    </form>
+
+    <p class="text-center mt-4 small text-muted">
+      {{ 'لديك حساب؟' if rtl else 'Already have an account?' }} <a href="{{ url_for('auth.login') }}" class="text-icmp fw-bold">{{ 'سجل دخولك' if rtl else 'Sign in' }}</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

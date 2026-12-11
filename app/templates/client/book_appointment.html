@@ -1,0 +1,66 @@
+{% extends 'client/base_client.html' %}
+{% block title %}حجز موعد — ICMP{% endblock %}
+{% block content %}
+<div style="max-width:700px;margin:0 auto">
+  <div class="page-header mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <div class="page-icon bg-success-soft"><i class="fas fa-calendar-plus text-success fa-lg"></i></div>
+      <div><h2 class="mb-0 fw-bold">حجز موعد</h2><p class="text-muted mb-0">اختر المستشار والوقت المناسب</p></div>
+    </div>
+  </div>
+  <div class="card icmp-card">
+    <div class="card-body p-4">
+      <form method="POST" novalidate>
+        {% for e in form.consultant_id.errors %}<div class="alert alert-danger small">{{ e }}</div>{% endfor %}
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">{{ form.consultant_id.label.text }}</label>
+          {{ form.consultant_id(class="form-select form-select-lg") }}
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-8">
+            <label class="form-label fw-semibold">{{ form.scheduled_at.label.text }}</label>
+            {{ form.scheduled_at(class="form-control form-control-lg") }}
+            {% for e in form.scheduled_at.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">{{ form.duration_minutes.label.text }}</label>
+            {{ form.duration_minutes(class="form-select form-select-lg") }}
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold">{{ form.notes.label.text }}</label>
+          {{ form.notes(class="form-control", rows=3, placeholder="أي ملاحظات إضافية...") }}
+        </div>
+        <button type="submit" class="btn btn-icmp btn-lg w-100">
+          <i class="fas fa-calendar-check me-2"></i>تأكيد الحجز
+        </button>
+      </form>
+    </div>
+  </div>
+
+  {% if consultants %}
+  <div class="row g-3 mt-3">
+    {% for c in consultants %}
+    <div class="col-md-6">
+      <div class="card icmp-card consultant-card">
+        <div class="card-body">
+          <div class="d-flex align-items-center gap-3">
+            <div class="consultant-avatar"><i class="fas fa-user-tie"></i></div>
+            <div>
+              <div class="fw-bold">{{ c.name }}</div>
+              <div class="text-muted small">{{ c.specialty }}</div>
+              <div class="text-muted small"><i class="fas fa-star text-warning me-1"></i>{{ c.rating or 'جديد' }} | {{ c.years_experience }} سنوات خبرة</div>
+            </div>
+          </div>
+          <div class="mt-2 d-flex justify-content-between align-items-center">
+            <span class="badge bg-primary-soft text-primary">{{ c.hourly_rate or 0 }} ر.س/ساعة</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

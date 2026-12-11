@@ -1,0 +1,502 @@
+{% extends 'admin/base_admin.html' if current_user.role == 'admin' else ('consultant/base_consultant.html' if current_user.role == 'consultant' else ('client/base_client.html' if current_user.role == 'client' else 'base.html')) %}
+{% block title %}{{ 'المحادثات' if rtl else 'Chat' }} — ICMP{% endblock %}
+{% block page_title %}{{ 'المحادثات' if rtl else 'Chat' }}{% endblock %}
+
+{% block main_class %}container-fluid p-0{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}?v=9">
+<style>#ai-assistant-widget { display: none !important; }</style>
+{% if current_user.role == 'admin' %}
+<style>
+  .admin-content { padding: 0 !important; overflow: hidden; }
+  .admin-main { overflow: hidden; }
+  .chat-shell { height: calc(100vh - var(--topbar-height, 70px)); }
+</style>
+{% elif current_user.role in ('consultant', 'client') %}
+<style>
+  .panel-content { padding: 0 !important; overflow: hidden; }
+  .panel-main { overflow: hidden; }
+  .cl-main { overflow: hidden; }
+  .cl-content { padding: 0 !important; overflow: hidden; }
+  .chat-shell { height: calc(100vh - 58px); }
+</style>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="chat-shell" data-rtl="{{ '1' if rtl else '0' }}">
+  <!-- ========== Conversation Sidebar ========== -->
+  <aside class="chat-sidebar" id="chatSidebar">
+    <div class="chat-sidebar-header">
+      <div class="my-avatar-wrap" onclick="ChatApp.openAvatarMenu()" title="{{ 'تغيير الصورة الشخصية' if rtl else 'Change profile photo' }}">
+        {% if current_user.avatar %}
+          <img src="{{ current_user.avatar }}" alt="" class="my-avatar-img" id="myAvatarImg">
+        {% else %}
+          <div class="my-avatar-fallback" id="myAvatarFallback">{{ (current_user.name[:1])|upper }}</div>
+        {% endif %}
+        <div class="my-avatar-cam"><i class="fas fa-camera"></i></div>
+      </div>
+      <h5 class="mb-0 fw-bold flex-grow-1 ms-2">{{ 'المحادثات' if rtl else 'Chats' }}</h5>
+      <div class="chat-sidebar-actions">
+        <button class="cs-icon-btn" title="{{ 'مجموعة جديدة' if rtl else 'New group' }}" onclick="ChatApp.openCreateGroup()"><i class="fas fa-users"></i></button>
+        <button class="cs-icon-btn" title="{{ 'بحث' if rtl else 'Search' }}" id="convSearchBtn"><i class="fas fa-search"></i></button>
+        <button class="cs-icon-btn" title="{{ 'تحديث' if rtl else 'Refresh' }}" onclick="location.reload()"><i class="fas fa-rotate"></i></button>
+      </div>
+    </div>
+
+    <!-- Avatar change menu popup -->
+    <div class="avatar-menu" id="avatarMenu" style="display:none;">
+      <div class="avatar-preview-lg" id="avatarMenuPreview">
+        {% if current_user.avatar %}
+          <img src="{{ current_user.avatar }}" alt="" id="avatarMenuImg">
+        {% else %}
+          <span id="avatarMenuInitial">{{ (current_user.name[:1])|upper }}</span>
+        {% endif %}
+      </div>
+      <div class="avatar-menu-name">{{ current_user.name }}</div>
+      <div class="avatar-menu-actions">
+        <button class="avatar-action-btn" onclick="ChatApp.pickAvatar()">
+          <i class="fas fa-camera"></i>
+          <span>{{ 'رفع صورة' if rtl else 'Upload photo' }}</span>
+        </button>
+        <button class="avatar-action-btn" onclick="ChatApp.takeAvatarPhoto()">
+          <i class="fas fa-video"></i>
+          <span>{{ 'كاميرا' if rtl else 'Camera' }}</span>
+        </button>
+        {% if current_user.avatar %}
+        <button class="avatar-action-btn danger" onclick="ChatApp.removeAvatar()">
+          <i class="fas fa-trash"></i>
+          <span>{{ 'حذف' if rtl else 'Remove' }}</span>
+        </button>
+        {% endif %}
+      </div>
+      <button class="avatar-menu-close" onclick="ChatApp.closeAvatarMenu()"><i class="fas fa-times"></i></button>
+    </div>
+    <input type="file" id="avatarInput" accept="image/*" style="display:none;">
+    <input type="file" id="avatarCamInput" accept="image/*" capture="user" style="display:none;">
+    <div class="chat-sidebar-search" id="convSearchBox" style="display:none;">
+      <input type="text" class="form-control form-control-sm" id="convSearchInput" placeholder="{{ 'ابحث في المحادثات...' if rtl else 'Search chats...' }}">
+    </div>
+    <div class="chat-sidebar-list" id="convList">
+      {% if conversations %}
+        {% for c in conversations %}
+        <a href="{{ url_for('chat.open_chat', consultation_id=c.id) }}"
+           class="conv-item {{ 'active' if active_id == c.id else '' }}"
+           data-consult-id="{{ c.id }}"
+           data-name="{{ c.peer_name|lower }} {{ c.title|lower }}">
+          <div class="conv-avatar">
+            {% if c.peer_avatar %}
+              <img src="{{ c.peer_avatar }}" alt="">
+            {% else %}
+              <span>{{ (c.peer_name[:1] if c.peer_name else '?')|upper }}</span>
+            {% endif %}
+          </div>
+          <div class="conv-body">
+            <div class="conv-row1">
+              <span class="conv-name">{{ c.peer_name }}</span>
+              <span class="conv-time">{{ c.last_time }}</span>
+            </div>
+            <div class="conv-row2">
+              <span class="conv-preview">{{ c.last_preview or c.title }}</span>
+              {% if c.unread > 0 %}<span class="conv-unread">{{ c.unread }}</span>{% endif %}
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      {% else %}
+        <div class="conv-empty">
+          <i class="fas fa-inbox"></i>
+          <p>{{ 'لا توجد محادثات بعد' if rtl else 'No conversations yet' }}</p>
+        </div>
+      {% endif %}
+    </div>
+  </aside>
+
+  <!-- ========== Chat Main Area ========== -->
+  <section class="chat-main">
+    {% if active_consultation %}
+    <header class="chat-header">
+      <button class="cs-icon-btn show-contacts-btn" id="backToList" title="{{ 'قائمة المحادثات' if rtl else 'Conversations' }}"><i class="fas fa-arrow-{{ 'right' if rtl else 'left' }}"></i></button>
+      {% if active_consultation.is_group %}
+        {% set _hdr_name = active_consultation.group_name or active_consultation.title %}
+        {% set _hdr_avatar = active_consultation.group_avatar %}
+        {% set _hdr_member_count = active_consultation.participants.count() %}
+      {% else %}
+        {% set _hdr_name = (active_peer.name if active_peer else ('بدون مستشار' if rtl else 'No consultant')) %}
+        {% set _hdr_avatar = (active_peer.avatar if active_peer else None) %}
+      {% endif %}
+      <div class="chat-header-avatar" id="peerAvatar" {% if active_consultation.is_group %}style="cursor:pointer" onclick="ChatApp.openGroupInfo()" title="{{ 'معلومات المجموعة' if rtl else 'Group info' }}"{% endif %}>
+        {% if _hdr_avatar %}
+          <img src="{{ _hdr_avatar }}" alt="">
+        {% elif active_consultation.is_group %}
+          <i class="fas fa-users"></i>
+        {% else %}
+          <span>{{ (_hdr_name[:1])|upper }}</span>
+        {% endif %}
+      </div>
+      <div class="chat-header-info" {% if active_consultation.is_group %}style="cursor:pointer" onclick="ChatApp.openGroupInfo()" title="{{ 'معلومات المجموعة' if rtl else 'Group info' }}"{% endif %}>
+        <div class="chat-header-name" id="peerName">{{ _hdr_name }}</div>
+        <div class="chat-header-status" id="peerStatus">
+          {% if active_consultation.is_group %}
+            <span class="status-text">{{ _hdr_member_count }} {{ 'عضو — اضغط لمعلومات المجموعة' if rtl else 'members — tap for group info' }}</span>
+          {% elif active_peer %}
+            <span class="status-text" data-idle="{{ active_consultation.title }}">{{ active_consultation.title }}</span>
+          {% else %}
+            <span class="status-text text-muted">{{ active_consultation.title }}</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="chat-header-actions">
+        <button class="cs-icon-btn" id="msgSearchBtn" title="{{ 'بحث في الرسائل' if rtl else 'Search messages' }}"><i class="fas fa-search"></i></button>
+        <div class="dropdown">
+          <button class="cs-icon-btn" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-vertical"></i></button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            {% if current_user.role == 'client' and not active_consultation.is_group %}
+            <li><a class="dropdown-item" href="{{ url_for('client.consultation_detail', consultation_id=active_consultation.id) }}"><i class="fas fa-circle-info me-2"></i>{{ 'تفاصيل الاستشارة' if rtl else 'Consultation details' }}</a></li>
+            {% endif %}
+            <li><a class="dropdown-item" href="#" onclick="ChatApp.openInsights();return false;"><i class="fas fa-chart-pie me-2 text-icmp"></i>{{ 'تحليلات هذه المحادثة' if rtl else 'Conversation insights' }}</a></li>
+            <li><a class="dropdown-item" href="#" onclick="ChatApp.openWallpaperPicker();return false;"><i class="fas fa-palette me-2 text-icmp"></i>{{ 'خلفية المحادثة' if rtl else 'Chat wallpaper' }}</a></li>
+            <li><a class="dropdown-item" href="#" onclick="ChatApp.openStarred();return false;"><i class="fas fa-star me-2 text-warning"></i>{{ 'الرسائل المنجّمة' if rtl else 'Starred messages' }}</a></li>
+            <li><a class="dropdown-item" href="#" onclick="ChatApp.toggleMute();return false;" id="muteToggleItem"><i class="fas fa-bell-slash me-2"></i>{{ 'كتم/إلغاء الكتم' if rtl else 'Mute / Unmute' }}</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#" onclick="ChatApp.scrollToBottom(true);return false;"><i class="fas fa-angles-down me-2"></i>{{ 'الذهاب لآخر الرسائل' if rtl else 'Jump to latest' }}</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <div class="chat-search-bar" id="msgSearchBar" style="display:none;">
+      <input type="text" class="form-control form-control-sm" id="msgSearchInput" placeholder="{{ 'ابحث في الرسائل...' if rtl else 'Search messages...' }}">
+      <button class="cs-icon-btn" id="msgSearchClose"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="pinned-bar" id="pinnedBar" style="display:none;" onclick="ChatApp.scrollToFirstPinned()">
+      <i class="fas fa-thumbtack thumbtack"></i>
+      <span class="pinned-text" id="pinnedText"></span>
+      <span class="badge bg-warning text-dark" id="pinnedCount">0</span>
+    </div>
+    <div class="chat-messages" id="chatMessages" data-consultation-id="{{ active_consultation.id }}" data-current-user-id="{{ current_user.id }}" data-is-group="{{ '1' if active_consultation.is_group else '0' }}">
+      <div class="chat-day-divider"><span>{{ 'اليوم' if rtl else 'Today' }}</span></div>
+      {% for m in active_messages %}
+        {% include 'chat/_message.html' %}
+      {% endfor %}
+      <div class="typing-indicator" id="typingIndicator" style="display:none;">
+        <div class="typing-bubble"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+
+    <div class="smart-replies" id="smartReplies" style="display:none;"></div>
+
+    <div class="chat-reply-preview" id="replyPreview" style="display:none;">
+      <div class="reply-bar"></div>
+      <div class="reply-info">
+        <div class="reply-name" id="replyName"></div>
+        <div class="reply-text" id="replyText"></div>
+      </div>
+      <button class="cs-icon-btn" id="cancelReply"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="chat-attach-preview" id="attachPreview" style="display:none;">
+      <div class="attach-info">
+        <i class="fas fa-paperclip"></i>
+        <span id="attachName"></span>
+        <small id="attachSize" class="text-muted ms-2"></small>
+      </div>
+      <button class="cs-icon-btn" id="attachCancel"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="fmt-toolbar" id="fmtToolbar">
+      <button class="fmt-btn" onclick="ChatApp.fmtInsert('bold')" title="{{ 'عريض (Ctrl+B)' if rtl else 'Bold (Ctrl+B)' }}"><b>B</b></button>
+      <button class="fmt-btn" onclick="ChatApp.fmtInsert('italic')" title="{{ 'مائل (Ctrl+I)' if rtl else 'Italic (Ctrl+I)' }}"><i>I</i></button>
+      <button class="fmt-btn" onclick="ChatApp.fmtInsert('strike')" title="{{ 'يتوسطه خط' if rtl else 'Strikethrough' }}"><s>S</s></button>
+      <button class="fmt-btn" onclick="ChatApp.fmtInsert('code')" title="{{ 'كود' if rtl else 'Code' }}"><i class="fas fa-code" style="font-size:11px"></i></button>
+      <div class="fmt-sep"></div>
+      <button class="fmt-btn" onclick="ChatApp.openTemplates()" title="{{ 'قوالب الردود' if rtl else 'Message templates' }}"><i class="fas fa-list-ul" style="font-size:11px"></i></button>
+      <div class="fmt-sep"></div>
+      <span class="draft-label" id="draftLabel"><i class="fas fa-circle" style="font-size:6px"></i>{{ 'مسودة' if rtl else 'Draft' }}</span>
+    </div>
+
+    <footer class="chat-composer">
+      <div class="dropup">
+        <button class="cs-icon-btn cs-icon-lg" data-bs-toggle="dropdown" title="{{ 'مرفق' if rtl else 'Attach' }}">
+          <i class="fas fa-paperclip"></i>
+        </button>
+        <ul class="dropdown-menu attach-menu">
+          <li><button type="button" class="dropdown-item" onclick="ChatApp.pickFile('image/*')"><i class="fas fa-image text-info me-2"></i>{{ 'صورة' if rtl else 'Image' }}</button></li>
+          <li><button type="button" class="dropdown-item" onclick="ChatApp.pickFile('video/*')"><i class="fas fa-video text-danger me-2"></i>{{ 'فيديو' if rtl else 'Video' }}</button></li>
+          <li><button type="button" class="dropdown-item" onclick="ChatApp.pickFile('*/*')"><i class="fas fa-file text-primary me-2"></i>{{ 'مستند' if rtl else 'Document' }}</button></li>
+          <li><button type="button" class="dropdown-item" onclick="ChatApp.takePhoto()"><i class="fas fa-camera text-success me-2"></i>{{ 'كاميرا' if rtl else 'Camera' }}</button></li>
+        </ul>
+      </div>
+
+      <!-- ✨ AI Tools -->
+      <div class="dropup">
+        <button class="cs-icon-btn cs-icon-lg ai-magic-btn" data-bs-toggle="dropdown" title="{{ 'أدوات الذكاء الاصطناعي' if rtl else 'AI Tools' }}">
+          <i class="fas fa-wand-magic-sparkles"></i>
+        </button>
+        <ul class="dropdown-menu attach-menu ai-menu">
+          <li class="dropdown-header small"><i class="fas fa-language me-1"></i>{{ 'ترجمة النص الحالي' if rtl else 'Translate current text' }}</li>
+          <li><button type="button" class="dropdown-item" onclick="ChatApp.aiTranslate('ar')"><i class="fas fa-arrow-down text-icmp me-2"></i>{{ 'إلى العربية' if rtl else 'To Arabic' }}</button></li>
+          <li><button type="button" class="dropdown-item" onclick="ChatApp.aiTranslate('en')"><i class="fas fa-arrow-down text-icmp me-2"></i>{{ 'إلى الإنجليزية' if rtl else 'To English' }}</button></li>
+          <li><hr class="dropdown-divider"></li>
+          <li class="dropdown-header small"><i class="fas fa-pen-fancy me-1"></i>{{ 'إعادة صياغة' if rtl else 'Rewrite' }}</li>
+          <li><button type="button" class="dropdown-item" onclick="ChatApp.aiRewrite('formal')"><i class="fas fa-user-tie text-info me-2"></i>{{ 'رسمي' if rtl else 'Formal' }}</button></li>
+          <li><button type="button" class="dropdown-item" onclick="ChatApp.aiRewrite('friendly')"><i class="fas fa-face-smile text-warning me-2"></i>{{ 'ودود' if rtl else 'Friendly' }}</button></li>
+          <li><button type="button" class="dropdown-item" onclick="ChatApp.aiRewrite('concise')"><i class="fas fa-compress text-success me-2"></i>{{ 'مختصر' if rtl else 'Concise' }}</button></li>
+          <li><button type="button" class="dropdown-item" onclick="ChatApp.aiRewrite('expand')"><i class="fas fa-expand text-primary me-2"></i>{{ 'مفصّل' if rtl else 'Expand' }}</button></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><button type="button" class="dropdown-item" onclick="ChatApp.aiSuggestReplies()"><i class="fas fa-lightbulb text-warning me-2"></i>{{ 'اقترح ردوداً' if rtl else 'Suggest replies' }}</button></li>
+          <li><button type="button" class="dropdown-item" onclick="ChatApp.aiSummary()"><i class="fas fa-file-lines text-icmp me-2"></i>{{ 'لخّص المحادثة' if rtl else 'Summarize chat' }}</button></li>
+        </ul>
+      </div>
+
+      <button class="cs-icon-btn cs-icon-lg" id="emojiBtn" title="{{ 'رموز' if rtl else 'Emoji' }}"><i class="far fa-face-smile"></i></button>
+
+      <div class="composer-input-wrap">
+        <textarea id="messageInput" class="composer-input" rows="1" placeholder="{{ 'اكتب رسالة...' if rtl else 'Type a message...' }}"></textarea>
+      </div>
+
+      <button class="cs-icon-btn cs-icon-lg voice-input-btn" id="voiceInputBtn" title="{{ 'إملاء بالصوت (تحويل إلى نص)' if rtl else 'Voice dictation (speech-to-text)' }}">
+        <i class="fas fa-keyboard"></i>
+      </button>
+      <button class="cs-icon-btn cs-icon-lg" id="recordBtn" title="{{ 'تسجيل صوتي' if rtl else 'Voice message' }}">
+        <i class="fas fa-microphone"></i>
+      </button>
+      <button class="cs-send-btn" id="sendBtn" title="{{ 'إرسال' if rtl else 'Send' }}">
+        <i class="fas fa-paper-plane"></i>
+      </button>
+
+      <div class="record-overlay" id="recordOverlay" style="display:none;">
+        <div class="record-pulse"></div>
+        <div class="record-time"><span id="recTime">00:00</span></div>
+        <div class="record-actions">
+          <button class="cs-icon-btn cs-icon-lg text-danger" id="recCancel"><i class="fas fa-trash"></i></button>
+          <span class="record-hint">{{ 'جاري التسجيل...' if rtl else 'Recording...' }}</span>
+          <button class="cs-icon-btn cs-icon-lg text-success" id="recStop"><i class="fas fa-paper-plane"></i></button>
+        </div>
+      </div>
+
+      <div class="emoji-panel" id="emojiPanel" style="display:none;">
+        <div class="emoji-grid">
+          <button>😀</button><button>😁</button><button>😂</button><button>🤣</button><button>😊</button><button>😍</button>
+          <button>🥰</button><button>😘</button><button>😎</button><button>🤔</button><button>🙂</button><button>😉</button>
+          <button>😢</button><button>😭</button><button>😡</button><button>😱</button><button>😴</button><button>🤯</button>
+          <button>👍</button><button>👎</button><button>👏</button><button>🙏</button><button>💪</button><button>🤝</button>
+          <button>❤️</button><button>💔</button><button>🔥</button><button>✨</button><button>🎉</button><button>💯</button>
+          <button>✅</button><button>❌</button><button>⚠️</button><button>📌</button><button>📎</button><button>📞</button>
+        </div>
+      </div>
+
+      <input type="file" id="fileInput" style="display:none;">
+    </footer>
+
+    {% else %}
+    <div class="chat-empty-state d-none d-sm-flex">
+      <div class="empty-icon"><i class="fas fa-comments"></i></div>
+      <h3>{{ 'منصة المحادثات' if rtl else 'Messaging Hub' }}</h3>
+      <p class="text-muted">{{ 'اختر محادثة من القائمة للبدء — رسائل، صور، فيديو، تسجيلات صوتية وملفات' if rtl else 'Pick a conversation to start — text, images, video, voice notes & files' }}</p>
+      <div class="empty-features">
+        <span><i class="fas fa-image"></i> {{ 'صور' if rtl else 'Photos' }}</span>
+        <span><i class="fas fa-video"></i> {{ 'فيديو' if rtl else 'Video' }}</span>
+        <span><i class="fas fa-microphone"></i> {{ 'صوت' if rtl else 'Voice' }}</span>
+        <span><i class="fas fa-file"></i> {{ 'ملفات' if rtl else 'Files' }}</span>
+        <span><i class="fas fa-reply"></i> {{ 'ردود' if rtl else 'Replies' }}</span>
+        <span><i class="fas fa-heart"></i> {{ 'تفاعلات' if rtl else 'Reactions' }}</span>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+<!-- Insights Modal -->
+<div class="modal fade" id="insightsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="fas fa-chart-pie text-icmp me-2"></i>{{ 'تحليلات المحادثة' if rtl else 'Conversation Insights' }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3 mb-3" id="insightsKpis"></div>
+        <h6 class="fw-bold mt-3"><i class="fas fa-clock me-1"></i>{{ 'النشاط حسب الساعة' if rtl else 'Activity by hour' }}</h6>
+        <canvas id="insightsHourChart" height="80"></canvas>
+        <div class="row g-3 mt-3">
+          <div class="col-md-6">
+            <h6 class="fw-bold"><i class="fas fa-shapes me-1"></i>{{ 'حسب نوع الرسالة' if rtl else 'By message type' }}</h6>
+            <canvas id="insightsTypeChart"></canvas>
+          </div>
+          <div class="col-md-6">
+            <h6 class="fw-bold"><i class="fas fa-users me-1"></i>{{ 'حسب المرسل' if rtl else 'By sender' }}</h6>
+            <canvas id="insightsSenderChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Wallpaper Picker Modal -->
+<div class="modal fade" id="wallpaperModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="fas fa-palette text-icmp me-2"></i>{{ 'خلفية المحادثة' if rtl else 'Chat Wallpaper' }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-3">{{ 'اختر خلفية لهذه المحادثة (يُحفظ تلقائياً)' if rtl else 'Pick a wallpaper for this conversation (auto-saved)' }}</p>
+        <div class="wallpaper-grid">
+          <button class="wp-tile" data-wp="default" title="WhatsApp"><span class="wp-prev wp-default"></span><span class="wp-name">{{ 'افتراضي' if rtl else 'Default' }}</span></button>
+          <button class="wp-tile" data-wp="aurora"><span class="wp-prev wp-aurora"></span><span class="wp-name">Aurora</span></button>
+          <button class="wp-tile" data-wp="ocean"><span class="wp-prev wp-ocean"></span><span class="wp-name">Ocean</span></button>
+          <button class="wp-tile" data-wp="sunset"><span class="wp-prev wp-sunset"></span><span class="wp-name">Sunset</span></button>
+          <button class="wp-tile" data-wp="forest"><span class="wp-prev wp-forest"></span><span class="wp-name">Forest</span></button>
+          <button class="wp-tile" data-wp="rose"><span class="wp-prev wp-rose"></span><span class="wp-name">Rose</span></button>
+          <button class="wp-tile" data-wp="midnight"><span class="wp-prev wp-midnight"></span><span class="wp-name">Midnight</span></button>
+          <button class="wp-tile" data-wp="paper"><span class="wp-prev wp-paper"></span><span class="wp-name">{{ 'ورقي' if rtl else 'Paper' }}</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Starred Messages Modal -->
+<div class="modal fade" id="starredModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="fas fa-star text-warning me-2"></i>{{ 'الرسائل المنجّمة' if rtl else 'Starred Messages' }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="starredBody">
+        <div class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Forward Message Modal -->
+<div class="modal fade" id="forwardModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="fas fa-share-from-square text-icmp me-2"></i>{{ 'تمرير الرسالة' if rtl else 'Forward Message' }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-2">{{ 'اختر محادثة أو أكثر:' if rtl else 'Pick one or more conversations:' }}</p>
+        <div id="forwardList" style="max-height:340px;overflow-y:auto;border:1px solid #e9edef;border-radius:10px;padding:6px"></div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ 'إلغاء' if rtl else 'Cancel' }}</button>
+        <button type="button" class="btn btn-icmp" onclick="ChatApp.submitForward()"><i class="fas fa-share me-1"></i>{{ 'تمرير' if rtl else 'Forward' }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI Output Modal (translate / rewrite / summary) -->
+<div class="modal fade" id="aiOutputModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="fas fa-wand-magic-sparkles text-icmp me-2"></i><span id="aiOutputTitle"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="aiOutputBody" class="ai-output-box">
+          <div class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin fa-2x"></i><div class="small mt-2">{{ 'يفكر الذكاء الاصطناعي...' if rtl else 'AI thinking...' }}</div></div>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ 'إغلاق' if rtl else 'Close' }}</button>
+        <button type="button" class="btn btn-soft" onclick="ChatApp.aiCopyOutput()"><i class="fas fa-copy me-1"></i>{{ 'نسخ' if rtl else 'Copy' }}</button>
+        <button type="button" class="btn btn-icmp" id="aiUseBtn" onclick="ChatApp.aiUseOutput()"><i class="fas fa-arrow-up me-1"></i>{{ 'استخدم في المُؤلِّف' if rtl else 'Use in composer' }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Group Modal -->
+<div class="modal fade" id="createGroupModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="fas fa-users-medical text-icmp me-2"></i>{{ 'إنشاء مجموعة جديدة' if rtl else 'New Group' }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="createGroupForm">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label fw-bold">{{ 'اسم المجموعة' if rtl else 'Group name' }}</label>
+            <input type="text" name="name" class="form-control form-control-lg" maxlength="120" required placeholder="{{ 'مثال: فريق المشروع' if rtl else 'e.g. Project Team' }}">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">{{ 'وصف اختياري' if rtl else 'Description (optional)' }}</label>
+            <textarea name="description" class="form-control" rows="2" maxlength="500"></textarea>
+          </div>
+          <label class="form-label fw-bold">{{ 'الأعضاء' if rtl else 'Members' }}</label>
+          <div id="contactsList" style="max-height:280px;overflow-y:auto;border:1px solid #e9edef;border-radius:10px;padding:6px"></div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ 'إلغاء' if rtl else 'Cancel' }}</button>
+        <button type="button" class="btn btn-icmp" onclick="ChatApp.submitCreateGroup()"><i class="fas fa-check me-1"></i>{{ 'إنشاء المجموعة' if rtl else 'Create Group' }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Group Info Modal -->
+<div class="modal fade" id="groupInfoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="fas fa-users text-icmp me-2"></i>{{ 'معلومات المجموعة' if rtl else 'Group Info' }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center">
+        <div class="contact-avatar mx-auto mb-2" style="width:80px;height:80px;font-size:32px"><i class="fas fa-users"></i></div>
+        <h4 class="fw-bold mb-1" id="giName"></h4>
+        <p class="text-muted small mb-3"><span id="giCount">0</span> {{ 'عضو' if rtl else 'members' }}</p>
+        <p class="text-muted" id="giDesc"></p>
+
+        <div class="text-start mt-4">
+          <label class="form-label fw-bold"><i class="fas fa-link me-1"></i>{{ 'رابط الدعوة (مثل واتساب)' if rtl else 'Invite link (WhatsApp-style)' }}</label>
+          <div class="invite-link-box mb-2">
+            <input type="text" id="giInvite" readonly>
+            <button class="btn btn-sm btn-icmp" onclick="ChatApp.copyInviteLink()"><i class="fas fa-copy"></i></button>
+            <button class="btn btn-sm btn-outline-icmp" onclick="ChatApp.shareInviteLink()"><i class="fas fa-share-nodes"></i></button>
+          </div>
+          <button class="btn btn-sm btn-link p-0 text-muted" onclick="ChatApp.regenInviteLink()"><i class="fas fa-rotate me-1"></i>{{ 'إنشاء رابط جديد' if rtl else 'Reset link' }}</button>
+
+          <div class="text-center mt-3">
+            <div class="qr-frame"><img id="giQR" alt="QR" width="180" height="180"></div>
+            <div class="small text-muted mt-2">{{ 'امسح الرمز للانضمام للمجموعة' if rtl else 'Scan to join the group' }}</div>
+          </div>
+
+          <h6 class="fw-bold mt-4 mb-2"><i class="fas fa-user-group me-1"></i>{{ 'الأعضاء' if rtl else 'Members' }}</h6>
+          <div id="giMembers" style="max-height:220px;overflow-y:auto"></div>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-danger me-auto" onclick="ChatApp.leaveGroup()"><i class="fas fa-right-from-bracket me-1"></i>{{ 'مغادرة المجموعة' if rtl else 'Leave Group' }}</button>
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ 'إغلاق' if rtl else 'Close' }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox for media preview -->
+<div class="chat-lightbox" id="chatLightbox" onclick="ChatApp.closeLightbox(event)">
+  <button class="lb-close"><i class="fas fa-times"></i></button>
+  <div class="lb-content" id="lbContent"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/chat.js') }}?v=10"></script>
+{% endblock %}

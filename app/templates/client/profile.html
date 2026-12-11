@@ -1,0 +1,39 @@
+{% extends 'client/base_client.html' %}
+{% block title %}ملفي الشخصي — ICMP{% endblock %}
+{% block content %}
+<div style="max-width:600px;margin:0 auto">
+  <div class="page-header mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <div class="page-icon bg-primary-soft"><i class="fas fa-user-edit text-primary fa-lg"></i></div>
+      <div><h2 class="mb-0 fw-bold">ملفي الشخصي</h2></div>
+    </div>
+  </div>
+  <div class="card icmp-card">
+    <div class="card-body p-4">
+      <div class="text-center mb-4">
+        <div class="profile-avatar-lg mx-auto mb-3"><i class="fas fa-user fa-2x"></i></div>
+        <h5 class="fw-bold">{{ current_user.name }}</h5>
+        <span class="badge bg-primary">عميل</span>
+      </div>
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">الاسم الكامل</label>
+          <input type="text" name="name" class="form-control" value="{{ current_user.name }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">البريد الإلكتروني</label>
+          <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">رقم الهاتف</label>
+          <input type="text" name="phone" class="form-control" value="{{ current_user.phone or '' }}">
+        </div>
+        <button type="submit" class="btn btn-icmp w-100">
+          <i class="fas fa-save me-2"></i>حفظ التغييرات
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'consultant/base_consultant.html' %}
+{% block title %}أوقات التوفر — ICMP{% endblock %}
+{% block content %}
+<div class="page-header mb-4">
+  <div class="d-flex align-items-center gap-3">
+    <div class="page-icon bg-success-soft"><i class="fas fa-clock text-success fa-lg"></i></div>
+    <div><h2 class="mb-0 fw-bold">إدارة أوقات التوفر</h2></div>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card icmp-card">
+      <div class="card-header"><h5 class="mb-0"><i class="fas fa-plus me-2 text-success"></i>إضافة وقت</h5></div>
+      <div class="card-body">
+        <form method="POST" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">{{ form.day_of_week.label.text }}</label>
+            {{ form.day_of_week(class="form-select") }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">{{ form.start_time.label.text }}</label>
+            {{ form.start_time(class="form-control", type="time") }}
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">{{ form.end_time.label.text }}</label>
+            {{ form.end_time(class="form-control", type="time") }}
+          </div>
+          <button type="submit" class="btn btn-icmp w-100">
+            <i class="fas fa-plus me-2"></i>إضافة
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card icmp-card">
+      <div class="card-header"><h5 class="mb-0"><i class="fas fa-list me-2"></i>أوقات التوفر الحالية</h5></div>
+      <div class="card-body p-0">
+        {% if availabilities %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light"><tr><th>اليوم</th><th>من</th><th>إلى</th><th>الحالة</th></tr></thead>
+            <tbody>
+              {% for a in availabilities %}
+              <tr>
+                <td class="fw-semibold">{{ days[a.day_of_week] if a.day_of_week is not none else '—' }}</td>
+                <td>{{ a.start_time }}</td>
+                <td>{{ a.end_time }}</td>
+                <td><span class="badge {{ 'bg-success' if a.is_available else 'bg-secondary' }}">
+                  {{ 'متاح' if a.is_available else 'غير متاح' }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state py-4">
+          <i class="fas fa-clock fa-2x text-muted mb-2"></i>
+          <p class="text-muted small">لم تحدد أوقات توفرك بعد</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ 'سجل الأمان والحماية' if rtl else 'Security Logs' }} — ICMP Admin{% endblock %}
+{% block page_title %}{{ 'سجل الأمان ومراقبة النظام' if rtl else 'Security & Audit Logs' }}{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1"><i class="fas fa-shield-alt me-2 text-icmp"></i>{{ 'سجل الأمان والرقابة الأمنية' if rtl else 'Security & System Audit Log' }}</h1>
+    <div class="subtitle text-muted">{{ 'سجل تفصيلي لعمليات الدخول، الجلسات النشطة، الصلاحيات الإدارية، وإشعارات الأمان' if rtl else 'Detailed log of logins, active sessions, admin privileges, and security triggers' }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('admin.ai_suspicious') }}" class="btn btn-soft">
+      <i class="fas fa-flag me-1"></i>{{ 'تفاعلات مشبوهة' if rtl else 'Flagged Activity' }}
+    </a>
+  </div>
+</div>
+
+<!-- Security Status Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white text-center">
+      <div class="text-primary fs-3 mb-1"><i class="fas fa-user-shield"></i></div>
+      <div class="fs-4 fw-bold text-dark">{{ active_admins_count }}</div>
+      <div class="text-muted small">{{ 'حسابات المديرين المفعّلة' if rtl else 'Active admin accounts' }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Security Events Table -->
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+  <h5 class="fw-bold mb-3 text-dark"><i class="fas fa-history me-2 text-icmp"></i>{{ 'سجل العمليات الأمنية الأخيرة' if rtl else 'Recent Security Events' }}</h5>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>{{ 'الحدث' if rtl else 'Event' }}</th>
+          <th>{{ 'المستخدم' if rtl else 'User' }}</th>
+          <th>{{ 'عنوان IP' if rtl else 'IP Address' }}</th>
+          <th>{{ 'المتصفح والنظام' if rtl else 'Device / Agent' }}</th>
+          <th>{{ 'الحالة' if rtl else 'Status' }}</th>
+          <th>{{ 'التوقيت' if rtl else 'Timestamp' }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in security_events %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-{{ e.color }}-subtle text-{{ e.color }} rounded-circle p-2">
+                <i class="fas {{ e.icon }}"></i>
+              </span>
+              <div>
+                <strong class="d-block text-dark">{{ e.title }}</strong>
+                <small class="text-muted">{{ e.desc }}</small>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="fw-semibold text-dark">{{ e.user_name }}</span>
+            <small class="text-muted d-block">{{ e.user_role }}</small>
+          </td>
+          <td><span class="font-monospace small text-muted">{{ e.ip }}</span></td>
+          <td><small class="text-muted">{{ e.device }}</small></td>
+          <td>
+            <span class="badge bg-{{ e.status_color }}-subtle text-{{ e.status_color }} border border-{{ e.status_color }}-subtle px-2 py-1 rounded-pill">
+              {{ e.status_label }}
+            </span>
+          </td>
+          <td class="small text-muted">{{ e.time }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

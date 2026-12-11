@@ -1,0 +1,57 @@
+{% extends 'admin/base_admin.html' if current_user.role == 'admin' else ('consultant/base_consultant.html' if current_user.role == 'consultant' else 'client/base_client.html') %}
+{% block title %}{{ 'التحقق بخطوتين' if rtl else 'Two-step verification' }} — ICMP{% endblock %}
+{% block page_title %}{{ 'الأمان' if rtl else 'Security' }}{% endblock %}
+{% block content %}
+<div class="narrow-page">
+  <div class="card icmp-card mb-3"><div class="card-body p-4">
+    <h2 class="h4 fw-bold"><i class="fas fa-shield-alt text-icmp me-2"></i>{{ 'التحقق بخطوتين' if rtl else 'Two-step verification' }}</h2>
+    {% if not enabled %}
+      <div class="alert alert-warning mb-0">{{ 'التحقق بخطوتين معطّل في إعدادات الخادم (TWO_FACTOR_ENABLED).' if rtl else 'Two-step verification is disabled on the server (TWO_FACTOR_ENABLED).' }}</div>
+    {% else %}
+      <p class="mb-0"><span class="badge bg-success">{{ 'مفعّل' if rtl else 'On' }}</span>
+        {% if method == 'totp' %}{{ 'عبر تطبيق المصادقة' if rtl else 'Using an authenticator app' }}
+        {% else %}{{ 'برمز يُرسل إلى' if rtl else 'With a code sent to' }} <bdi dir="ltr">{{ current_user.email }}</bdi>{% endif %}</p>
+    {% endif %}
+  </div></div>
+
+  {% if codes %}
+  <div class="card icmp-card mb-3 border-warning"><div class="card-body p-4">
+    <h3 class="h5 fw-bold">{{ 'رموز الاسترداد' if rtl else 'Recovery codes' }}</h3>
+    <p class="text-muted">{{ 'احفظها الآن في مكان آمن؛ لن تظهر مرة أخرى. كل رمز يُستخدم مرة واحدة.' if rtl else 'Save these now; they are shown only once. Each works one time.' }}</p>
+    <ul class="recovery-codes" dir="ltr">{% for c in codes %}<li><code>{{ c }}</code></li>{% endfor %}</ul>
+  </div></div>
+  {% endif %}
+
+  {% if secret %}
+  <div class="card icmp-card mb-3"><div class="card-body p-4">
+    <h3 class="h5 fw-bold">{{ 'ربط تطبيق المصادقة' if rtl else 'Connect your authenticator app' }}</h3>
+    <p>{{ 'امسح الرمز بتطبيق مثل Google Authenticator، ثم أدخل الرمز الظاهر فيه.' if rtl else 'Scan with an app such as Google Authenticator, then enter the code it shows.' }}</p>
+    <div class="text-center mb-3">{{ qr }}</div>
+    <p class="small text-muted text-center">{{ 'أو أدخل المفتاح يدوياً:' if rtl else 'Or type the key:' }} <code dir="ltr">{{ secret }}</code></p>
+    <form method="POST" action="{{ url_for('auth.totp_confirm') }}" class="d-flex gap-2 flex-wrap">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input name="code" class="form-control code-input flex-grow-1 w-auto" dir="ltr" inputmode="numeric" maxlength="7" autocomplete="one-time-code" required>
+      <button class="btn btn-icmp">{{ 'تفعيل' if rtl else 'Activate' }}</button>
+    </form>
+  </div></div>
+  {% endif %}
+
+  {% if enabled %}
+  {% set actions = [] %}
+  {% if method == 'email' and not secret %}{% set actions = [('auth.totp_start', 'استخدام تطبيق المصادقة', 'Use an authenticator app', 'btn-icmp')] %}{% endif %}
+  {% if method == 'totp' %}{% set actions = [('auth.new_recovery_codes', 'توليد رموز استرداد جديدة', 'New recovery codes', 'btn-outline-primary'), ('auth.use_email_codes', 'العودة لرمز البريد', 'Switch to e-mail codes', 'btn-outline-secondary')] %}{% endif %}
+  {% for endpoint, ar, en, style in actions %}
+  <div class="card icmp-card mb-3"><div class="card-body p-4">
+    <form method="POST" action="{{ url_for(endpoint) }}" class="d-flex gap-2 flex-wrap align-items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="flex-grow-1">
+        <label class="form-label small">{{ 'كلمة المرور الحالية' if rtl else 'Current password' }}</label>
+        <input type="password" name="password" class="form-control" autocomplete="current-password" required>
+      </div>
+      <button class="btn {{ style }}">{{ ar if rtl else en }}</button>
+    </form>
+  </div></div>
+  {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

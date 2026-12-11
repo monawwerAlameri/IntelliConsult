@@ -1,0 +1,58 @@
+{% extends 'consultant/base_consultant.html' %}
+{% block title %}ملفي الشخصي — ICMP{% endblock %}
+{% block content %}
+<div style="max-width:700px;margin:0 auto">
+  <div class="page-header mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <div class="page-icon bg-primary-soft"><i class="fas fa-user-edit text-primary fa-lg"></i></div>
+      <div><h2 class="mb-0 fw-bold">ملفي الشخصي</h2><p class="text-muted mb-0">مستشار معتمد</p></div>
+    </div>
+  </div>
+  <div class="card icmp-card">
+    <div class="card-body p-4">
+      <div class="text-center mb-4">
+        <div class="profile-avatar-lg mx-auto mb-3"><i class="fas fa-user-tie fa-2x"></i></div>
+        <h5 class="fw-bold">{{ current_user.name }}</h5>
+        <p class="text-muted">{{ current_user.specialty }}</p>
+        <div class="d-flex justify-content-center gap-3 small text-muted">
+          <span><i class="fas fa-star text-warning me-1"></i>{{ current_user.rating or 0 }} تقييم</span>
+          <span><i class="fas fa-briefcase me-1"></i>{{ current_user.years_experience }} سنة خبرة</span>
+          <span><i class="fas fa-comments me-1"></i>{{ current_user.total_consultations }} استشارة</span>
+        </div>
+      </div>
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">الاسم الكامل</label>
+            <input type="text" name="name" class="form-control" value="{{ current_user.name }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">رقم الهاتف</label>
+            <input type="text" name="phone" class="form-control" value="{{ current_user.phone or '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">التخصص</label>
+            <input type="text" name="specialty" class="form-control" value="{{ current_user.specialty or '' }}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">سنوات الخبرة</label>
+            <input type="number" name="years_experience" class="form-control" value="{{ current_user.years_experience or 0 }}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">السعر/ساعة (ر.س)</label>
+            <input type="number" name="hourly_rate" class="form-control" step="0.5" value="{{ current_user.hourly_rate or 0 }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">نبذة تعريفية</label>
+            <textarea name="bio" class="form-control" rows="4">{{ current_user.bio or '' }}</textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-icmp w-100 mt-4">
+          <i class="fas fa-save me-2"></i>حفظ التغييرات
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}" dir="{{ 'rtl' if rtl else 'ltr' }}" data-theme="{{ current_theme }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ICMP - {{ 'منصة الاستشارات الذكية' if rtl else 'Smart Consultations' }}{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap{{ '.rtl' if rtl else '' }}.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=10">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/innovations.css') }}?v=4">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <meta name="theme-color" content="#6c4ad9">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="{{ 'rtl-body' if rtl else 'ltr-body' }}">
+
+{% block navbar %}
+<nav class="navbar navbar-expand-lg icmp-navbar sticky-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('auth.dashboard_redirect') if current_user.is_authenticated else url_for('root') }}">
+      <div class="brand-icon"><i class="fas fa-brain"></i></div>
+      <span>ICMP</span>
+      <small class="brand-subtitle d-none d-md-inline">{{ 'منصة الاستشارات الذكية' if rtl else 'Smart Consultations' }}</small>
+    </a>
+    <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <i class="fas fa-bars"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <!-- Search center -->
+      <div class="d-none d-lg-flex mx-auto icmp-search">
+        <input type="text" class="form-control" id="globalSearch" placeholder="{{ 'ابحث...' if rtl else 'Search...' }}" autocomplete="off">
+        <i class="fas fa-search"></i>
+      </div>
+
+      <ul class="navbar-nav ms-auto align-items-center gap-2">
+        {% if current_user.is_authenticated %}
+          <!-- Chat -->
+          <li class="nav-item">
+            <a class="notif-btn" href="{{ url_for('chat.index') }}" title="{{ 'المحادثات' if rtl else 'Chat' }}">
+              <i class="fas fa-comments"></i>
+            </a>
+          </li>
+          <!-- Dark mode toggle -->
+          <li class="nav-item">
+            <button type="button" class="darkmode-toggle notif-btn" onclick="toggleDarkMode()" title="{{ 'تبديل الوضع الليلي (Shift+Alt+D)' if rtl else 'Toggle dark mode (Shift+Alt+D)' }}">
+              <i class="fas fa-moon"></i>
+            </button>
+          </li>
+          <!-- Command palette trigger -->
+          <li class="nav-item">
+            <button type="button" class="notif-btn" onclick="openPalette()" title="{{ 'لوحة الأوامر السريعة (Ctrl+K)' if rtl else 'Command palette (Ctrl+K)' }}">
+              <i class="fas fa-bolt"></i>
+            </button>
+          </li>
+          {% if current_user.role == 'admin' %}
+          <!-- Theme picker — admin only -->
+          <li class="nav-item">
+            <a class="notif-btn" href="{{ url_for('theme_settings') }}" title="{{ 'تخصيص الألوان' if rtl else 'Theme' }}">
+              <i class="fas fa-palette"></i>
+            </a>
+          </li>
+          {% endif %}
+
+          <!-- User -->
+          <li class="nav-item dropdown">
+            <button class="notif-btn" style="width:auto;padding:0 14px;gap:8px;display:flex" data-bs-toggle="dropdown">
+              <span class="d-inline-flex align-items-center justify-content-center rounded-circle text-white" style="background:rgba(255,255,255,.25);width:28px;height:28px;font-size:.75rem;font-weight:700">
+                {{ current_user.name[0] if current_user.name else 'U' }}
+              </span>
+              <span class="d-none d-md-inline small">{{ current_user.name }}</span>
+              <i class="fas fa-chevron-down small"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow rounded-3" style="min-width:200px">
+              <li class="px-3 py-2 border-bottom">
+                <div class="fw-bold">{{ current_user.name }}</div>
+                <small class="text-muted">{{ {'client':'عميل' if rtl else 'Client','consultant':'مستشار' if rtl else 'Consultant','admin':'مدير' if rtl else 'Admin'}[current_user.role] }}</small>
+              </li>
+              <li><a class="dropdown-item" href="{{ url_for('auth.dashboard_redirect') }}"><i class="fas fa-tachometer-alt me-2 text-icmp"></i>{{ 'لوحة التحكم' if rtl else 'Dashboard' }}</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('auth.security') }}"><i class="fas fa-shield-alt me-2 text-icmp"></i>{{ 'التحقق بخطوتين' if rtl else 'Two-step verification' }}</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}"><i class="fas fa-user me-2 text-icmp"></i>{{ 'الملف الشخصي' if rtl else 'Profile' }}</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('chat.index') }}"><i class="fas fa-comments me-2 text-icmp"></i>{{ 'المحادثات' if rtl else 'Messages' }}</a></li>
+              {% if current_user.role == 'admin' %}
+              <li><a class="dropdown-item" href="{{ url_for('theme_settings') }}"><i class="fas fa-palette me-2 text-icmp"></i>{{ 'الهوية البصرية' if rtl else 'Theme' }}</a></li>
+              {% endif %}
+              <li><a class="dropdown-item" href="javascript:toggleDarkMode()"><i class="fas fa-moon me-2 text-icmp"></i>{{ 'الوضع الليلي' if rtl else 'Dark Mode' }}</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt me-2"></i>{{ 'خروج' if rtl else 'Logout' }}</a></li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('auth.login') }}"><i class="fas fa-sign-in-alt me-1"></i>{{ 'دخول' if rtl else 'Login' }}</a>
+          </li>
+          <li class="nav-item">
+            <a class="btn btn-icmp-accent btn-sm rounded-pill px-3" href="{{ url_for('auth.register_client') }}">{{ 'سجّل الآن' if rtl else 'Sign Up' }}</a>
+          </li>
+        {% endif %}
+
+        <!-- Language -->
+        <li class="nav-item">
+          <a class="notif-btn" href="{{ url_for('auth.set_language', lang='en' if rtl else 'ar') }}" title="{{ 'EN' if rtl else 'العربية' }}">
+            <i class="fas fa-globe"></i>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}
+
+<div class="{% block main_class %}container-fluid py-4 px-3 px-md-4{% endblock %}">
+  {% block content %}{% endblock %}
+</div>
+
+{% if current_user.is_authenticated and not current_user.is_admin %}
+<div id="ai-assistant-widget">
+  <button id="ai-toggle-btn" class="ai-float-btn" title="{{ 'المساعد الذكي' if rtl else 'AI Assistant' }}">
+    <i class="fas fa-robot"></i>
+    <span class="ai-badge pulse"></span>
+  </button>
+  <div id="ai-chat-panel" class="ai-panel d-none">
+    <div class="ai-panel-header">
+      <div class="d-flex align-items-center gap-2">
+        <div class="ai-avatar"><i class="fas fa-robot"></i></div>
+        <div>
+          <div class="fw-bold">{{ 'المساعد الذكي' if rtl else 'AI Assistant' }}</div>
+          <small class="opacity-75">{{ 'متصل الآن' if rtl else 'Online' }}</small>
+        </div>
+      </div>
+      <button class="btn-close btn-close-white" id="ai-close-btn"></button>
+    </div>
+    <div class="ai-messages" id="ai-messages">
+      <div class="ai-msg bot">
+        <div class="ai-msg-bubble">{{ 'مرحباً! أنا مساعدك الذكي. كيف يمكنني مساعدتك اليوم؟' if rtl else 'Hi! I am your AI assistant. How can I help today?' }}</div>
+      </div>
+    </div>
+    <div class="ai-input-area">
+      <form id="ai-chat-form" class="d-flex gap-2">
+        <input type="text" id="ai-user-input" class="form-control" placeholder="{{ 'اكتب رسالتك...' if rtl else 'Type a message...' }}" autocomplete="off" maxlength="500">
+        <button type="submit" class="btn btn-icmp px-3"><i class="fas fa-paper-plane"></i></button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<footer class="icmp-footer mt-5">
+  <div class="container-fluid px-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center py-3">
+      <span class="text-muted small">© {{ current_year }} ICMP — {{ 'جميع الحقوق محفوظة' if rtl else 'All rights reserved' }}</span>
+      <span class="text-muted small"><i class="fas fa-shield-alt me-1 text-icmp"></i>{{ 'محمي بتشفير SSL' if rtl else 'SSL Secured' }}</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+<script>
+window.ICMP_LANG = "{{ current_lang }}";
+window.ICMP_RTL = {{ 'true' if rtl else 'false' }};
+window.ICMP_AUTH = {{ 'true' if current_user.is_authenticated else 'false' }};
+window.ICMP_ROLE = "{{ current_user.role if current_user.is_authenticated else '' }}";
+{% with messages = get_flashed_messages(with_categories=true) %}
+window.FLASH_MESSAGES = [
+{% for cat, msg in messages %}
+  { type: "{{ cat }}", message: {{ msg|tojson }} },
+{% endfor %}
+];
+{% endwith %}
+</script>
+<script src="{{ url_for('static', filename='js/main.js') }}?v=10"></script>
+<script src="{{ url_for('static', filename='js/innovations.js') }}?v=3"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

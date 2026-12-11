@@ -1,0 +1,169 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ 'التقارير والمالية' if rtl else 'Reports & Finance' }} — ICMP Admin{% endblock %}
+{% block page_title %}{{ 'التقارير والمالية' if rtl else 'Reports & Finance' }}{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+  <div>
+    <h1><i class="fas fa-file-alt text-icmp me-2"></i>{{ 'التقارير والمالية' if rtl else 'Reports & Finance' }}</h1>
+    <div class="subtitle">{{ 'استعراض تقارير الجلسات الاستشارية المعتمدة والمعاملات المالية' if rtl else 'View official consultation reports and financial revenue' }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <button onclick="window.print()" class="btn btn-soft">
+      <i class="fas fa-print me-1"></i>{{ 'طباعة' if rtl else 'Print' }}
+    </button>
+  </div>
+</div>
+
+<!-- Financial Summary (#financial anchor) -->
+<div class="admin-stat-grid mb-4" id="financial">
+  <div class="admin-stat-card">
+    <div class="icon-box success"><i class="fas fa-money-bill-wave"></i></div>
+    <div class="stat-num">{{ '{:,.2f}'.format(total_revenue) }} <span style="font-size:1rem">SAR</span></div>
+    <div class="stat-label">{{ 'إجمالي الإيرادات المدفوعة' if rtl else 'Total Paid Revenue' }}</div>
+    <div class="stat-trend up"><i class="fas fa-check-circle"></i> {{ paid_count }} {{ 'عمليات دفع ناجحة' if rtl else 'successful payments' }}</div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="icon-box info"><i class="fas fa-file-signature"></i></div>
+    <div class="stat-num">{{ items.total }}</div>
+    <div class="stat-label">{{ 'إجمالي التقارير المصدرة' if rtl else 'Official Reports' }}</div>
+    <div class="stat-trend up"><i class="fas fa-file-pdf"></i> {{ 'جاهزة للتنزيل' if rtl else 'PDF ready' }}</div>
+  </div>
+  <div class="admin-stat-card">
+    <div class="icon-box warn"><i class="fas fa-hourglass-half"></i></div>
+    <div class="stat-num">{{ pending_count }}</div>
+    <div class="stat-label">{{ 'فواتير بانتظار السداد' if rtl else 'Pending Payments' }}</div>
+    <div class="stat-trend"><i class="fas fa-clock"></i> {{ 'قيد المعالجة' if rtl else 'in progress' }}</div>
+  </div>
+</div>
+
+<!-- Reports Table & Export (#export anchor) -->
+<div class="admin-card mb-4" id="export">
+  <div class="admin-card-header d-flex justify-content-between align-items-center">
+    <h5 class="admin-card-title mb-0">
+      <i class="fas fa-file-pdf text-danger me-2"></i>{{ 'تقارير الاستشارات الرسمية (PDF)' if rtl else 'Consultation Reports (PDF)' }}
+    </h5>
+    <span class="badge bg-primary-soft">{{ items.total }} {{ 'تقرير' if rtl else 'reports' }}</span>
+  </div>
+  <div class="admin-card-body p-0">
+    {% if items.items %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>{{ 'عنوان التقرير' if rtl else 'Title' }}</th>
+            <th>{{ 'المستشار' if rtl else 'Consultant' }}</th>
+            <th>{{ 'العميل' if rtl else 'Client' }}</th>
+            <th>{{ 'تاريخ الإنشاء' if rtl else 'Date' }}</th>
+            <th>{{ 'أُرسل للعميل' if rtl else 'Sent to Client' }}</th>
+            <th>{{ 'إجراءات' if rtl else 'Actions' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in items.items %}
+          <tr>
+            <td class="fw-bold">#{{ r.id }}</td>
+            <td>
+              <div class="fw-semibold">{{ r.title }}</div>
+              <small class="text-muted">{{ r.summary[:60] }}...</small>
+            </td>
+            <td>
+              <span class="fw-semibold text-icmp">{{ r.consultant.name if r.consultant else '—' }}</span>
+            </td>
+            <td>{{ r.client_user.name if r.client_user else '—' }}</td>
+            <td class="text-muted small">{{ r.created_at.strftime('%Y/%m/%d') if r.created_at else '—' }}</td>
+            <td>
+              {% if r.is_sent_to_client %}
+              <span class="badge bg-success-soft"><i class="fas fa-check me-1"></i>{{ 'نعم' if rtl else 'Yes' }}</span>
+              {% else %}
+              <span class="badge bg-secondary"><i class="fas fa-clock me-1"></i>{{ 'لم يُرسل' if rtl else 'Not sent' }}</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{{ url_for('admin.download_report_pdf', report_id=r.id) }}" class="btn btn-sm btn-icmp" title="{{ 'تنزيل PDF' if rtl else 'Download PDF' }}">
+                <i class="fas fa-download me-1"></i>{{ 'تنزيل PDF' if rtl else 'PDF' }}
+              </a>
+              <form method="POST" action="{{ url_for('admin.send_report', report_id=r.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-soft" title="{{ r.email_error or '' }}"><i class="fas fa-paper-plane me-1"></i>{{ 'إرسال' if rtl else 'Send' }}</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if items.pages > 1 %}
+    <div class="p-3 d-flex justify-content-center gap-1 flex-wrap">
+      {% for p in items.iter_pages() %}
+        {% if p %}
+        <a href="{{ url_for('admin.reports', page=p) }}"
+           class="btn btn-sm {{ 'btn-icmp' if p == items.page else 'btn-soft' }}">{{ p }}</a>
+        {% else %}<span class="text-muted px-1">…</span>{% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state py-5 text-center">
+      <i class="fas fa-file-alt fa-3x text-muted mb-3 opacity-50"></i>
+      <h5 class="text-muted">{{ 'لا توجد تقارير بعد' if rtl else 'No reports found yet' }}</h5>
+      <p class="small text-muted">{{ 'عندما يقوم المستشار بإنهاء استشارة وصياغة التقرير، ستظهر هنا فوراً.' if rtl else 'When consultants finalize consultations, their reports will appear here.' }}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Recent Payments Section -->
+<div class="admin-card">
+  <div class="admin-card-header d-flex justify-content-between align-items-center">
+    <h5 class="admin-card-title mb-0">
+      <i class="fas fa-receipt text-success me-2"></i>{{ 'أحدث العمليات المالية' if rtl else 'Recent Financial Transactions' }}
+    </h5>
+    <span class="badge bg-success-soft">{{ 'مالية' if rtl else 'Finance' }}</span>
+  </div>
+  <div class="admin-card-body p-0">
+    {% if payments %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle small">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>{{ 'المستخدم' if rtl else 'User' }}</th>
+            <th>{{ 'المبلغ' if rtl else 'Amount' }}</th>
+            <th>{{ 'العملة' if rtl else 'Currency' }}</th>
+            <th>{{ 'طريقة الدفع' if rtl else 'Method' }}</th>
+            <th>{{ 'الحالة' if rtl else 'Status' }}</th>
+            <th>{{ 'التاريخ' if rtl else 'Date' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in payments %}
+          <tr>
+            <td class="fw-bold">#{{ p.id }}</td>
+            <td>{{ p.user.name if p.user else '—' }}</td>
+            <td class="fw-bold text-success">{{ p.amount }}</td>
+            <td>{{ p.currency }}</td>
+            <td><span class="badge bg-light text-dark">{{ p.payment_method or 'Card' }}</span></td>
+            <td>
+              <span class="badge bg-{{ 'success-soft' if p.status == 'paid' else ('warning-soft' if p.status == 'pending' else 'danger-soft') }}">
+                {{ p.status_label }}
+              </span>
+            </td>
+            <td class="text-muted">{{ p.created_at.strftime('%Y/%m/%d %H:%M') if p.created_at else '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state py-4 text-center text-muted">
+      <i class="fas fa-wallet fa-2x mb-2 d-block opacity-50"></i>
+      {{ 'لا توجد معاملات مالية مسجلة بعد' if rtl else 'No financial transactions recorded yet' }}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

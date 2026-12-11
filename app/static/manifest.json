@@ -1,0 +1,23 @@
+{
+  "name": "ICMP - منصة الاستشارات الذكية",
+  "short_name": "ICMP",
+  "description": "منصة إدارة الاستشارات الذكية - استشارات قانونية ومهنية بالذكاء الاصطناعي",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#6c4ad9",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/static/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/static/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/static/img/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "المحادثات", "short_name": "Chat", "url": "/chat", "icons": [{ "src": "/static/img/favicon.svg", "sizes": "192x192" }] },
+    { "name": "استشارة جديدة", "short_name": "New", "url": "/client/new-consultation", "icons": [{ "src": "/static/img/favicon.svg", "sizes": "192x192" }] }
+  ]
+}

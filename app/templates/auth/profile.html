@@ -1,0 +1,266 @@
+{% extends 'admin/base_admin.html' if current_user.role == 'admin' else ('consultant/base_consultant.html' if current_user.role == 'consultant' else ('client/base_client.html' if current_user.role == 'client' else 'base.html')) %}
+{% block title %}{{ 'الملف الشخصي' if rtl else 'Profile' }}{% endblock %}
+{% block page_title %}{{ 'الملف الشخصي' if rtl else 'My Profile' }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.profile-page { max-width: 860px; margin: 0 auto; padding: clamp(16px, 3vw, 32px) clamp(12px, 2vw, 24px); }
+.profile-card {
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 2px 8px rgba(15,23,42,.05), 0 8px 32px rgba(99,102,241,.10), 0 0 0 1px rgba(99,102,241,.07);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.profile-hero {
+  background: var(--gradient-primary, linear-gradient(135deg,#6c4ad9 0%,#4f46e5 100%));
+  padding: 36px clamp(20px,4vw,40px) 0;
+  position: relative;
+}
+.profile-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 80% 20%, rgba(255,255,255,.12) 0%, transparent 60%);
+  pointer-events: none;
+}
+.profile-avatar-wrap {
+  position: relative;
+  display: inline-block;
+  margin-bottom: -36px;
+}
+.profile-avatar {
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  box-shadow: 0 6px 24px rgba(15,23,42,.18);
+  object-fit: cover;
+  display: block;
+  background: linear-gradient(135deg,var(--primary,#6c4ad9),var(--accent,#4f46e5));
+}
+.profile-avatar-initials {
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  box-shadow: 0 6px 24px rgba(15,23,42,.18);
+  background: linear-gradient(135deg,var(--primary,#6c4ad9),var(--accent,#4f46e5));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 42px; font-weight: 800; color: white;
+}
+.profile-camera-btn {
+  position: absolute;
+  bottom: 2px;
+  {{ 'left' if rtl else 'right' }}: 2px;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--gradient-primary, linear-gradient(135deg,#6c4ad9,#4f46e5));
+  border: 2px solid #fff;
+  color: white; font-size: .82rem;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: transform .2s, box-shadow .2s;
+  box-shadow: 0 3px 10px rgba(99,102,241,.35);
+}
+.profile-camera-btn:hover { transform: scale(1.12); box-shadow: 0 5px 16px rgba(99,102,241,.45); }
+.profile-hero-meta {
+  padding: clamp(12px,3vw,20px) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+.profile-hero-info { flex: 1; min-width: 0; }
+.profile-hero-name { font-size: clamp(1.15rem,2.5vw,1.55rem); font-weight: 800; color: white; }
+.profile-hero-sub { font-size: .83rem; color: rgba(255,255,255,.75); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.profile-role-badge {
+  background: rgba(255,255,255,.22);
+  color: white;
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: .75rem;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+}
+.profile-body { padding: clamp(52px,6vw,60px) clamp(20px,4vw,40px) clamp(20px,4vw,36px); }
+.profile-section-label {
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--primary,#6c4ad9);
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--primary-soft,#ede9fe);
+}
+.profile-form-control {
+  border-radius: 12px !important;
+  border: 1.5px solid #e2e8f0 !important;
+  padding: 11px 16px !important;
+  font-size: .93rem !important;
+  transition: border-color .2s, box-shadow .2s !important;
+}
+.profile-form-control:focus {
+  border-color: var(--primary,#6c4ad9) !important;
+  box-shadow: 0 0 0 3px rgba(99,102,241,.12) !important;
+  outline: none !important;
+}
+.profile-save-btn {
+  background: var(--gradient-primary, linear-gradient(135deg,#6c4ad9,#4f46e5));
+  border: 0;
+  color: white;
+  border-radius: 12px;
+  padding: 11px 28px;
+  font-weight: 700;
+  font-size: .93rem;
+  cursor: pointer;
+  transition: opacity .2s, transform .15s, box-shadow .2s;
+  box-shadow: 0 4px 14px rgba(99,102,241,.35);
+}
+.profile-save-btn:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99,102,241,.4); }
+.profile-back-btn {
+  background: #f1f5f9;
+  border: 1.5px solid #e2e8f0;
+  color: #475569;
+  border-radius: 12px;
+  padding: 10px 22px;
+  font-weight: 600;
+  font-size: .93rem;
+  cursor: pointer;
+  transition: background .2s;
+  text-decoration: none;
+}
+.profile-back-btn:hover { background: #e2e8f0; color: #334155; }
+
+@media (max-width: 575px) {
+  .profile-hero-meta { flex-direction: column; align-items: flex-start; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+
+  <!-- Main profile card -->
+  <div class="profile-card">
+    <div class="profile-hero">
+      <div class="profile-hero-meta">
+        <div class="profile-avatar-wrap">
+          {% if current_user.avatar %}
+            <img src="{{ current_user.avatar }}" class="profile-avatar" alt="">
+          {% else %}
+            <div class="profile-avatar-initials">
+              {{ (current_user.name[:1] if current_user.name else '?')|upper }}
+            </div>
+          {% endif %}
+          <button type="button" class="profile-camera-btn" onclick="document.getElementById('avatarInput').click()" title="{{ 'تغيير الصورة' if rtl else 'Change Photo' }}">
+            <i class="fas fa-camera"></i>
+          </button>
+        </div>
+        <div class="profile-hero-info">
+          <div class="profile-hero-name">{{ current_user.name }}</div>
+          <div class="profile-hero-sub">
+            <span><i class="fas fa-envelope" style="opacity:.7;margin-inline-end:4px"></i>{{ current_user.email }}</span>
+            <span class="profile-role-badge">
+              {{ {'client':('عميل' if rtl else 'Client'),'consultant':('مستشار' if rtl else 'Consultant'),'admin':('مدير النظام' if rtl else 'Admin')}[current_user.role] }}
+            </span>
+            <span><i class="fas fa-calendar-alt" style="opacity:.7;margin-inline-end:4px"></i>{{ ('انضم في' if rtl else 'Joined') }} {{ current_user.created_at.strftime('%Y-%m-%d') }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-body">
+      <form method="POST" enctype="multipart/form-data" id="profileForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="file" id="avatarInput" name="avatar" accept="image/*" class="d-none" onchange="document.getElementById('profileForm').submit()">
+
+        <div class="profile-section-label">
+          <i class="fas fa-user-circle me-2"></i>{{ 'المعلومات الشخصية' if rtl else 'Personal Information' }}
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold small">{{ 'الاسم الكامل' if rtl else 'Full Name' }}</label>
+            <input type="text" name="name" class="form-control profile-form-control" value="{{ current_user.name }}" required maxlength="120">
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold small">{{ 'رقم الجوال' if rtl else 'Phone Number' }}</label>
+            <input type="tel" name="phone" class="form-control profile-form-control" value="{{ current_user.phone or '' }}" maxlength="30" placeholder="+966XXXXXXXXX">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold small">{{ 'نبذة عنك' if rtl else 'About / Bio' }}</label>
+            <textarea name="bio" class="form-control profile-form-control" rows="3" maxlength="500"
+                      placeholder="{{ 'اكتب وصفاً قصيراً عنك...' if rtl else 'Write a short description about yourself...' }}">{{ current_user.bio or '' }}</textarea>
+            <div class="form-text" style="font-size:.78rem">{{ 'حد أقصى 500 حرف' if rtl else 'Maximum 500 characters' }}</div>
+          </div>
+          {% if current_user.is_consultant %}
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold small">{{ 'التخصص' if rtl else 'Specialty / Field' }}</label>
+            <input type="text" name="specialty" class="form-control profile-form-control" value="{{ current_user.specialty or '' }}" maxlength="120">
+          </div>
+          <div class="col-sm-3">
+            <label class="form-label fw-semibold small">{{ 'سنوات الخبرة' if rtl else 'Years of Experience' }}</label>
+            <input type="number" name="years_experience" class="form-control profile-form-control" value="{{ current_user.years_experience or 0 }}" min="0" max="80">
+          </div>
+          <div class="col-sm-3">
+            <label class="form-label fw-semibold small">{{ 'سعر الساعة (ريال)' if rtl else 'Hourly Rate (SAR)' }}</label>
+            <input type="number" name="hourly_rate" class="form-control profile-form-control" value="{{ current_user.hourly_rate or 0 }}" min="0" step="0.01">
+          </div>
+          {% endif %}
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold small">{{ 'اللغة المفضلة' if rtl else 'Preferred Language' }}</label>
+            <select name="language" class="form-select profile-form-control">
+              <option value="ar" {{ 'selected' if current_user.language == 'ar' else '' }}>العربية</option>
+              <option value="en" {{ 'selected' if current_user.language == 'en' else '' }}>English</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit" class="profile-save-btn">
+            <i class="fas fa-save me-2"></i>{{ 'حفظ التغييرات' if rtl else 'Save Changes' }}
+          </button>
+          <a href="{{ url_for('auth.dashboard_redirect') }}" class="profile-back-btn">
+            {{ 'رجوع' if rtl else 'Back' }}
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <a class="profile-back-btn d-inline-block" href="{{ url_for('auth.security') }}"><i class="fas fa-shield-alt me-2"></i>{{ 'التحقق بخطوتين' if rtl else 'Two-step verification' }}</a>
+  </div>
+
+  <!-- Change Password Card -->
+  <div class="profile-card">
+    <div class="profile-body" style="padding-top:clamp(20px,4vw,36px)">
+      <div class="profile-section-label">
+        <i class="fas fa-lock me-2"></i>{{ 'تغيير كلمة المرور' if rtl else 'Change Password' }}
+      </div>
+      <form method="POST" action="{{ url_for('auth.change_password') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3">
+          <div class="col-sm-4">
+            <label class="form-label fw-semibold small">{{ 'كلمة المرور الحالية' if rtl else 'Current Password' }}</label>
+            <input type="password" name="current_password" class="form-control profile-form-control" required autocomplete="current-password">
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label fw-semibold small">{{ 'كلمة المرور الجديدة' if rtl else 'New Password' }}</label>
+            <input type="password" name="new_password" class="form-control profile-form-control" minlength="8" required autocomplete="new-password">
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label fw-semibold small">{{ 'تأكيد الجديدة' if rtl else 'Confirm New Password' }}</label>
+            <input type="password" name="confirm_password" class="form-control profile-form-control" minlength="8" required autocomplete="new-password">
+          </div>
+          <div class="col-12">
+            <button type="submit" class="profile-save-btn" style="background:linear-gradient(135deg,#0f766e,#0891b2)">
+              <i class="fas fa-key me-2"></i>{{ 'تحديث كلمة المرور' if rtl else 'Update Password' }}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

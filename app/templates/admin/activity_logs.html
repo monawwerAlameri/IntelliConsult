@@ -1,0 +1,56 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ 'سجل النشاط' if rtl else 'Activity Logs' }} — ICMP Admin{% endblock %}
+{% block page_title %}{{ 'سجل نشاطات النظام والعمليات' if rtl else 'System Activity Logs' }}{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1"><i class="fas fa-history me-2 text-icmp"></i>{{ 'سجل النشاطات الشامل للمنصة' if rtl else 'Platform Activity & Audit Trail' }}</h1>
+    <div class="subtitle text-muted">{{ 'متابعة حية لجميع الأحداث الإدارية، تحديثات الاستشارات، والعمليات التشغيلية في النظام' if rtl else 'Live feed of administrative actions, consultation lifecycle, and operations' }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-soft">
+      <i class="fas fa-tachometer-alt me-1"></i>{{ 'لوحة التحكم' if rtl else 'Dashboard' }}
+    </a>
+  </div>
+</div>
+
+<!-- Timeline & Filter -->
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h5 class="fw-bold mb-0 text-dark"><i class="fas fa-stream me-2 text-icmp"></i>{{ 'التسلسل الزمني للعمليات' if rtl else 'Operations Timeline' }}</h5>
+    <div class="btn-group btn-group-sm rounded-pill p-1 bg-light border">
+      <a href="{{ url_for('admin.activity_logs', filter='all') }}" class="btn rounded-pill px-3 {% if current_filter == 'all' %}btn-icmp{% else %}btn-light text-muted{% endif %}">{{ 'الكل' if rtl else 'All' }}</a>
+      <a href="{{ url_for('admin.activity_logs', filter='consultations') }}" class="btn rounded-pill px-3 {% if current_filter == 'consultations' %}btn-icmp{% else %}btn-light text-muted{% endif %}">{{ 'استشارات' if rtl else 'Consultations' }}</a>
+      <a href="{{ url_for('admin.activity_logs', filter='users') }}" class="btn rounded-pill px-3 {% if current_filter == 'users' %}btn-icmp{% else %}btn-light text-muted{% endif %}">{{ 'مستخدمون' if rtl else 'Users' }}</a>
+      <a href="{{ url_for('admin.activity_logs', filter='reports') }}" class="btn rounded-pill px-3 {% if current_filter == 'reports' %}btn-icmp{% else %}btn-light text-muted{% endif %}">{{ 'تقارير' if rtl else 'Reports' }}</a>
+    </div>
+  </div>
+
+  <div class="activity-timeline">
+    {% for act in activities %}
+    <div class="d-flex gap-3 mb-4 position-relative">
+      <div class="rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0 shadow-sm" style="width: 44px; height: 44px; background: {{ act.bg_color }};">
+        <i class="fas {{ act.icon }}"></i>
+      </div>
+      <div class="flex-grow-1 border rounded-3 p-3 bg-light bg-opacity-50">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-1">
+          <h6 class="mb-0 fw-bold text-dark">{{ act.title }}</h6>
+          <span class="text-muted small"><i class="far fa-clock me-1"></i>{{ act.time_ago }}</span>
+        </div>
+        <p class="small text-secondary mb-2" style="line-height: 1.5;">{{ act.description }}</p>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-white text-dark border small"><i class="far fa-user me-1"></i>{{ act.actor }}</span>
+          <span class="badge bg-{{ act.badge_color }}-subtle text-{{ act.badge_color }} small">{{ act.badge_text }}</span>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="fas fa-inbox fs-2 mb-2 d-block"></i>
+      {{ 'لا توجد أنشطة مسجلة في هذا التصنيف' if rtl else 'No activity found in this category' }}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
