@@ -5,6 +5,20 @@
   <a href="https://intelliconsult-1c2c.zai-ai.site">https://intelliconsult-1c2c.zai-ai.site</a>
 </p>
 
+<p align="center">
+  <strong>📋 النشر على Render.com:</strong>
+  اقرأ <a href="RENDER_DEPLOYMENT.md">RENDER_DEPLOYMENT.md</a> للنشر على Render مع PostgreSQL مجاني
+</p>
+
+## 🚀 خيارات النشر
+
+| المنصة | الحالة | القاعدة | الدليل |
+|---|---|---|---|
+| **ZCode Sites** | ✅ منشور ومفعّل | SQLite (مؤقت) | مدمج في الـ README |
+| **Render.com** | 📦 جاهز للنشر | PostgreSQL (مجاني 90 يوماً) | [RENDER_DEPLOYMENT.md](RENDER_DEPLOYMENT.md) |
+
+للنشر على Render (موصى به للإنتاج): ارفع المشروع لـ GitHub ثم اتبع الخطوات في `RENDER_DEPLOYMENT.md`.
+
 ## 🔑 الحسابات التجريبية
 
 | الدور | البريد | كلمة المرور | رابط الدخول |

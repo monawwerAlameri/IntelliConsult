@@ -12,6 +12,32 @@ def _flag(name, default):
     return os.environ.get(name, default).strip().lower() in ('1', 'true', 'yes', 'on')
 
 
+def _resolve_database_url():
+    """
+    Resolve the database URL with the following priority:
+      1. ICMP_DATABASE_URL (explicit app setting)
+      2. DATABASE_URL       (Render / Heroku convention for PostgreSQL)
+      3. mysql default      (legacy local dev)
+
+    Render's PostgreSQL URLs start with 'postgres://' which SQLAlchemy
+    doesn't accept directly — rewrite them to 'postgresql://' so the
+    psycopg2 driver is used. Also accept 'postgresql://', 'sqlite:///'
+    and 'mysql+pymysql://' as-is.
+    """
+    uri = os.environ.get('ICMP_DATABASE_URL') or os.environ.get('DATABASE_URL')
+    if not uri:
+        # Fall back to legacy MySQL default for local dev
+        return 'mysql+pymysql://root:root@localhost:8889/icmp'
+    # Render / Heroku PostgreSQL URLs use 'postgres://'
+    # SQLAlchemy 1.4+ requires 'postgresql://' or 'postgresql+psycopg2://'
+    if uri.startswith('postgres://'):
+        uri = 'postgresql://' + uri[len('postgres://'):]
+    elif uri.startswith('postgresql://') and 'psycopg2' not in uri:
+        # keep postgresql:// (psycopg2 is the default driver in SQLAlchemy 2.x)
+        pass
+    return uri
+
+
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'icmp-secret-key-change-in-production-2024')
     SQLALCHEMY_TRACK_MODIFICATIONS = False
@@ -68,24 +94,29 @@ class Config:
 
 class DevelopmentConfig(Config):
     DEBUG = True
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        'ICMP_DATABASE_URL',
-        'mysql+pymysql://root:root@localhost:8889/icmp'
-    )
+    SQLALCHEMY_DATABASE_URI = _resolve_database_url()
 
 
 class ProductionConfig(Config):
     DEBUG = False
-    SQLALCHEMY_DATABASE_URI = os.environ.get('ICMP_DATABASE_URL', 'mysql+pymysql://root:root@localhost:8889/icmp')
+    SQLALCHEMY_DATABASE_URI = _resolve_database_url()
 
     @staticmethod
     def init_app(app):
         Config.init_app(app)
         import logging
         from logging.handlers import RotatingFileHandler
-        handler = RotatingFileHandler('icmp.log', maxBytes=10240, backupCount=10)
-        handler.setLevel(logging.INFO)
-        app.logger.addHandler(handler)
+        try:
+            handler = RotatingFileHandler('icmp.log', maxBytes=10240, backupCount=10)
+            handler.setLevel(logging.INFO)
+            app.logger.addHandler(handler)
+        except (PermissionError, OSError):
+            # Render's filesystem is read-only except for /tmp and /data
+            # Fall back to stdout logging (Render captures stdout automatically)
+            import sys
+            handler = logging.StreamHandler(sys.stdout)
+            handler.setLevel(logging.INFO)
+            app.logger.addHandler(handler)
 
 
 config = {
