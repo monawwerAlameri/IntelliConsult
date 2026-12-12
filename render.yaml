@@ -28,8 +28,8 @@ services:
     # Start: Gunicorn WSGI server bound to Render's $PORT
     startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 2 --timeout 90 --access-logfile - --error-logfile - "run:app"
     # Health check: Render pings this path; expect HTTP 200
+    # Default health check timeout is 60s — no need to set it explicitly.
     healthCheckPath: /
-    healthCheckTimeout: 60
     autoDeploy: true
     # Environment variables — Render automatically wires DATABASE_URL
     # from the database above into the web service.
