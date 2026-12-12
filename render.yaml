@@ -1,0 +1,75 @@
+# Render Blueprint — IntelliConsult (ICMP) One-Click Deployment
+# https://render.com/docs/blueprint-spec
+# After committing this file to GitHub, go to:
+#   Dashboard → New → Blueprint → select the repo
+# Render will read this file and create the database + web service automatically.
+
+databases:
+  - name: intelliconsult-db
+    databaseName: intelliconsult
+    user: intelliconsult_user
+    plan: free
+    # Render's free PostgreSQL expires 90 days after creation.
+    # The DB itself stays, but data is deleted. Re-deploy to re-seed.
+    ipAllowList: []
+
+services:
+  - type: web
+    name: intelliconsult
+    runtime: python
+    plan: free
+    region: singapore  # change to oregon / frankfurt / ohio as needed
+    branch: main
+    rootDir: .
+    # Build: install dependencies
+    buildCommand: |
+      pip install --upgrade pip &&
+      pip install -r requirements.txt
+    # Start: Gunicorn WSGI server bound to Render's $PORT
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 2 --timeout 90 --access-logfile - --error-logfile - "run:app"
+    # Health check: Render pings this path; expect HTTP 200
+    healthCheckPath: /
+    healthCheckTimeout: 60
+    autoDeploy: true
+    # Environment variables — Render automatically wires DATABASE_URL
+    # from the database above into the web service.
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true   # Render generates a secure random value
+      - key: TWO_FACTOR_ENABLED
+        value: "false"        # set true after you configure MAIL_* settings
+      - key: AUTO_SEED_DATA
+        value: "true"         # auto-create demo users on first boot
+      - key: APP_BASE_URL
+        fromService:
+          type: web
+          name: intelliconsult
+          property: host      # Render fills this in with the live URL
+      - key: OPENAI_API_KEY
+        sync: false           # optional: set manually in dashboard
+      - key: MAIL_SERVER
+        sync: false           # optional: SMTP server for 2FA + reports
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_USE_TLS
+        value: "true"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: ICMP
+      # DATABASE_URL is automatically wired by Render when a database
+      # is linked to this service — no need to set it manually.
+      - key: PYTHON_VERSION
+        value: "3.12.16"
+    # Disk: optional persistent storage (free tier: 1 GB)
+    # Disabled by default; uncomment if you need to persist uploaded files
+    # disks:
+    #   - name: uploads
+    #     mountPath: /opt/render/project/src/app/static/uploads
+    #     sizeGB: 1
