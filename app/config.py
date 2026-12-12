@@ -17,17 +17,29 @@ def _resolve_database_url():
     Resolve the database URL with the following priority:
       1. ICMP_DATABASE_URL (explicit app setting)
       2. DATABASE_URL       (Render / Heroku convention for PostgreSQL)
-      3. mysql default      (legacy local dev)
+      3. SQLite in /tmp     (safe fallback — works on Render's read-only fs)
 
     Render's PostgreSQL URLs start with 'postgres://' which SQLAlchemy
     doesn't accept directly — rewrite them to 'postgresql://' so the
     psycopg2 driver is used. Also accept 'postgresql://', 'sqlite:///'
     and 'mysql+pymysql://' as-is.
+
+    If NO database URL is set (e.g. Render didn't auto-wire DATABASE_URL),
+    fall back to a SQLite file in /tmp so the app at least starts.
+    This is a survival mode — data is temporary but the app responds to
+    health checks, giving you time to link the real database.
     """
     uri = os.environ.get('ICMP_DATABASE_URL') or os.environ.get('DATABASE_URL')
     if not uri:
-        # Fall back to legacy MySQL default for local dev
-        return 'mysql+pymysql://root:root@localhost:8889/icmp'
+        # Survival mode: SQLite in a writable temp directory.
+        # On Render, /tmp is writable. Locally, the current dir works.
+        import tempfile
+        tmp_dir = tempfile.gettempdir()
+        fallback_path = os.path.join(tmp_dir, 'intelliconsult_fallback.db')
+        print(f"[ICMP] WARNING: DATABASE_URL not set. Falling back to SQLite at {fallback_path}")
+        print(f"[ICMP] To use PostgreSQL on Render: link the database to this web service")
+        print(f"[ICMP]       (Dashboard → Database → Connections → Connect to a Service)")
+        return f'sqlite:///{fallback_path}'
     # Render / Heroku PostgreSQL URLs use 'postgres://'
     # SQLAlchemy 1.4+ requires 'postgresql://' or 'postgresql+psycopg2://'
     if uri.startswith('postgres://'):
